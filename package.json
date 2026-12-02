@@ -1,6 +1,6 @@
 {
     "name": "tierinator",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "private": true,
     "description": "Tier lists for anything: your own pictures, characters from any wiki, or a ready-made list. Runs in the browser; no account.",
     "license": "MIT",
@@ -29,7 +29,7 @@
     "dependencies": {
         "fflate": "0.8.3",
         "jspdf": "4.2.1",
-        "tier-engine": "github:blaziikun/tier-engine#v1.0.0"
+        "tier-engine": "github:blaziikun/tier-engine#v1.1.0"
     },
     "devDependencies": {
         "@axe-core/playwright": "4.14.0",

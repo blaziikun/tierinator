@@ -9,6 +9,7 @@ import { byId } from '../../lib/dom';
 import { emptyStartingList } from '../lists/lists';
 import { showWelcomeOnce } from '../onboarding/onboarding';
 import { newPokemonList } from '../pokemon-app/pokemon-app';
+import { rankOneAtATimeFirst } from '../stream/first';
 
 const start = { dismissed: false };
 
@@ -29,7 +30,7 @@ export function setupStartScreen(): void {
     onListOpen(syncStartScreen);
     byId('startpk').onclick = () => {
         closeStartScreen();
-        void newPokemonList('My Pokémon tier list');
+        void newPokemonList('My Pokémon tier list').then(rankOneAtATimeFirst);
     };
     byId('startown').onclick = () => {
         closeStartScreen();

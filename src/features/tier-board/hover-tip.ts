@@ -49,9 +49,21 @@ function details(entry: Entry): string {
     return [facts, tagText].filter(Boolean).join('. ');
 }
 
-function showTip(e: MouseEvent, entry: Entry): void {
+/** From this width a tile shows its picture well enough on its own. */
+const SEEN_WELL_PX = 72;
+
+function showTip(e: MouseEvent, entry: Entry, tile: HTMLElement): void {
     const tip = byId('tip');
-    tip.querySelector('img')!.src = spriteSrc(entry.id);
+    // a second copy of the picture you're pointing at says nothing: the card only shows it when the tile is small
+    const picture = tip.querySelector('img')!;
+    picture.hidden = tile.getBoundingClientRect().width >= SEEN_WELL_PX;
+    const nothingNew =
+        picture.hidden && !details(entry) && !state.notes[entry.id] && state.labelMode !== 'off' && state.labelMode !== 'num';
+    if (nothingNew) {
+        hideTip();
+        return;
+    }
+    if (!picture.hidden) picture.src = spriteSrc(entry.id);
     tip.querySelector('b')!.textContent = `${dexLabel(entry.id)} ${entry.name}`;
     tip.querySelector('span')!.textContent = details(entry);
     const note = state.notes[entry.id];
@@ -69,7 +81,7 @@ export function setupHoverTip(): void {
         if (!state.showHoverInfo || isDragging() || state.view !== 'tier' || quickPicker.id) return;
         const tile = (e.target as HTMLElement).closest?.<HTMLElement>('.pi');
         const entry = tile && entryById.get(Number(tile.dataset.id));
-        if (entry) showTip(e, entry);
+        if (entry) showTip(e, entry, tile);
         else hideTip();
     });
     document.addEventListener(

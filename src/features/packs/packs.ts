@@ -185,7 +185,7 @@ async function saveListAsPack(): Promise<void> {
     if (!state.ownItems.length) return toast('Nothing to pack yet');
     const name = (
         await askText(
-            'Name for the pack (e.g. Bakugan, Beyblade, Ben 10 aliens)',
+            'Name for the pack (e.g. Zelda bosses, Star Wars droids)',
             currentListMeta()?.name?.replace(/ tier list$/i, '') || 'My pack',
         )
     )?.trim();

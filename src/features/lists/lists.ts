@@ -139,7 +139,9 @@ export function syncKindUi(): void {
     document.body.classList.toggle('kind-pokemon', isPokemonList());
     renderListButton();
     byId('needpack').classList.toggle('hid', !session.needsPack);
-    byId('tab-studio').textContent = isPokemonList() ? 'Sprite Studio' : 'Studio';
+    // numbers under pictures are a Pokémon thing; other lists choose between names and none
+    for (const option of document.querySelectorAll<HTMLOptionElement>('option.pkonly')) option.hidden = option.disabled = !isPokemonList();
+    byId<HTMLInputElement>('psearch').placeholder = isPokemonList() ? 'Search name or number…' : 'Search…';
     if (!isPokemonList() && state.view === 'studio') setTimeout(renderCustomStudio, 0);
 }
 
@@ -166,6 +168,12 @@ export async function openList(id: string): Promise<void> {
     state.nextItemId = Math.max(Number(saved?.nextId) || OWN_ITEM_ID_START, ...state.ownItems.map((item) => item.id + 1));
     session.needsPack = state.kind === 'pokemon' && !pokedex.pack;
     rebuildEntries();
+    // a list of your own that has never been saved: names start on, on the board and in the picture you share (your
+    // own things aren't all known by sight the way Pokémon are); once saved, a list keeps whatever it was set to
+    if (!saved && state.kind === 'custom') {
+        state.labelMode = 'name';
+        state.exportOptions.labelMode = 'name';
+    }
     if (saved && !session.needsPack) applySnapshot(saved);
     else if (saved?.theme) state.theme = sanitizeTheme(saved.theme);
     if (!state.tiers.length) state.tiers = makePresetTiers();
@@ -471,6 +479,39 @@ export function setupLists(): void {
         syncKindUi();
         renderListMenu();
         autosave();
+    };
+    // the title above the tiers: click it, type, Enter
+    const title = byId('btitlebtn');
+    const titleBox = byId<HTMLInputElement>('btitlein');
+    const showTitle = (editing: boolean): void => {
+        title.classList.toggle('hid', editing);
+        titleBox.classList.toggle('hid', !editing);
+    };
+    title.onclick = () => {
+        titleBox.value = currentListMeta()?.name ?? '';
+        showTitle(true);
+        titleBox.select();
+    };
+    const commitTitle = (): void => {
+        if (titleBox.classList.contains('hid')) return;
+        const meta = currentListMeta();
+        const name = titleBox.value.trim().slice(0, 60);
+        showTitle(false);
+        if (!meta || !name || name === meta.name) return;
+        meta.name = name;
+        saveListIndex();
+        syncKindUi();
+        renderListMenu();
+        autosave();
+    };
+    titleBox.onblur = commitTitle;
+    titleBox.onkeydown = (e) => {
+        if (e.key === 'Enter') commitTitle();
+        else if (e.key === 'Escape') {
+            e.stopPropagation();
+            showTitle(false);
+            title.focus();
+        }
     };
     byId('ldup').onclick = () => void duplicateList(false);
     byId('ldup0').onclick = () => void duplicateList(true);

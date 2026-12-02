@@ -162,7 +162,7 @@ The Pokémon side is becoming an app of its own (PokeRank), and Tierinator stays
 need the same board, saving, undo, exports, Style and sharing.
 
 - **Chosen:** the shared code in its own repository, `tier-engine`, installed by each app from a GitHub tag
-  (`github:blaziikun/tier-engine#v1.0.0`), as TypeScript source that the app's Vite compiles.
+  (`github:blaziikun/tier-engine#v1.1.0`), as TypeScript source that the app's Vite compiles.
 - **One app with a mode switch:** one address for two products, one install, one look; the Pokémon app's own tabs
   would crowd a general tool.
 - **A monorepo (pnpm workspaces):** one clone and atomic changes across all three, but one history, one set of issues

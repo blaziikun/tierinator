@@ -47,6 +47,7 @@ import { setupHoverTip } from './features/tier-board/hover-tip';
 import { setupTierEditor } from './features/tier-board/tier-editor';
 import { setupTileShape } from './features/tier-board/tile-shape';
 import { setupVariants } from './features/variants/variants';
+import { setupBackButton } from './lib/back';
 import { byId } from './lib/dom';
 import { watchImageEvents } from './lib/images';
 import { setupUi, toast } from './lib/ui';
@@ -108,6 +109,7 @@ function wireFeatures(): void {
         setupKeyboard,
         setupOnboarding,
         setupShare,
+        setupBackButton,
         setupStartScreen,
         setupPictureCredits,
         setupOffline,
@@ -132,7 +134,7 @@ function wireFeatures(): void {
     }
     loadOnFirstUse(['pbopen', 'wkpack'], () => import('./features/pack-builder/pack-builder').then((module) => module.setupPackBuilder()));
     loadOnFirstUse(['statsbtn'], () => import('./features/stats/stats').then((module) => module.setupStats()));
-    loadOnFirstUse(['expbtn'], () => import('./features/export/export').then((module) => module.setupExport()));
+    loadOnFirstUse(['expbtn', 'sharetop'], () => import('./features/export/export').then((module) => module.setupExport()));
     loadOnFirstUse(['addtab-wiki'], () => import('./features/wiki/category-import').then((module) => module.setupCategoryImport()));
     loadOnFirstUse(['streambtn', 'lstream'], () => import('./features/stream/stream').then((module) => module.setupStream()));
     loadOnFirstUse(['startgal', 'ltpl'], () => import('./features/templates/templates').then((module) => module.setupTemplates()));

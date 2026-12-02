@@ -111,6 +111,14 @@ function showNameRow(mode: NonNullable<typeof nameRowMode>, value = ''): void {
 
 /** The editor's controls are wired once; data-t="<theme field>" on each control says what it edits. */
 export function buildAppearancePanel(): void {
+    // two levels: themes and colours for most people, every other dial under one fold that stays as you left it
+    const everything = byId<HTMLDetailsElement>('apmore');
+    everything.open = local.get('pt_stylefull') === '1';
+    everything.addEventListener('toggle', () => {
+        try {
+            local.set('pt_stylefull', everything.open ? '1' : '0');
+        } catch {}
+    });
     byId('presets').addEventListener('click', async (e) => {
         const target = e.target as HTMLElement;
         const card = target.closest<HTMLElement>('.preset');

@@ -13,6 +13,7 @@ import type { BoardItem, ItemSource, Picture } from 'tier-engine/core';
 import { html, setHtml } from 'tier-engine/safe';
 import { listHistory, onHistoryRestore, pushHistory } from '../../core/history';
 import { entryById, isOwnItem, rankableEntries } from '../../core/items';
+import { local } from '../../core/local';
 import { autosave } from '../../core/persist';
 import { isPokemonList, itemWord, onListReset, spriteBlobs, state, tileById } from '../../core/state';
 import type { ItemId, LabelMode, PoolSortBy, Tier } from '../../core/types';
@@ -124,6 +125,9 @@ function afterPlacing(): void {
     byId('pgrid').dataset.empty = !isPokemonList() && !state.ownItems.length ? 'new' : '';
     syncPoolOrderButton();
     showRankedCount();
+    const anyRanked = state.tiers.some((tier) => tier.items.length);
+    if (anyRanked) hintSeen();
+    document.body.classList.toggle('none-ranked', !anyRanked && byId('pgrid').querySelector('.pi') !== null);
 }
 
 // ── the pool's order (display only: the saved order and the ranking stay as they are) ──
@@ -201,6 +205,14 @@ export const applyFilters = (): void => board.filter();
 function showFilterResult(result: FilterResult): void {
     byId('pcount').textContent = `${result.poolShown} shown`;
     const focused = isFocused();
+    // nothing left to show: because of the search, the filters, or because everything is ranked
+    const pool = byId('pgrid');
+    const inPool = pool.querySelectorAll('.pi').length;
+    if (result.poolShown || !inPool) pool.removeAttribute('data-nomatch');
+    else
+        pool.dataset.nomatch = searchQuery()
+            ? `Nothing in the pool matches “${state.searchQuery.trim()}”. ${result.hits.length ? 'It’s already ranked: press Enter to jump to it.' : 'Clear the search to see everything.'}`
+            : 'Nothing in the pool fits the filters that are on.';
     for (const tier of state.tiers) {
         // ⇅ sorts what's shown: two or more with Focus on, three or more otherwise
         const sortButton = document.querySelector<HTMLButtonElement>(`.trow[data-tid="${CSS.escape(tier.id)}"] .h2hbtn`);
@@ -227,10 +239,37 @@ function showFocusBar(shown: number, ranked: number): void {
         return;
     }
     // it's a live region: rewrite it only when it says something new (search keystrokes and drags call this too)
-    const line = `${focusSummary(state.focus)}|${shown}|${ranked}`;
+    // going through the list a generation at a time: say how far this one is, and offer the next when it's done
+    const generation = generationInFocus();
+    let left = 0;
+    if (generation) {
+        const done = rankedIds();
+        for (const entry of entryById.values()) if (!done.has(entry.id) && inFocus(entry.id)) left++;
+    }
+    const line = `${focusSummary(state.focus)}|${shown}|${ranked}|${left}`;
     if (line === shownLine) return;
     shownLine = line;
-    setHtml(byId('focustext'), html`Showing <b>${focusSummary(state.focus)}</b><span class="note">${shown} of ${ranked} ranked</span>`);
+    setHtml(
+        byId('focustext'),
+        html`Showing <b>${focusSummary(state.focus)}</b><span class="note">${shown} of ${ranked} ranked${generation > 0 && html`, ${left ? `${left} to go` : 'all done'}`}</span>`,
+    );
+    const next = byId('focusnext');
+    const carryOn = generation > 0 && generation < LAST_GENERATION && !left;
+    next.classList.toggle('hid', !carryOn);
+    if (carryOn) {
+        next.textContent = `Carry on with Gen ${generation + 1}`;
+        next.dataset.gen = String(generation + 1);
+    }
+}
+
+const LAST_GENERATION = 9;
+
+/** The generation, when Focus shows exactly one and nothing else; otherwise 0. */
+function generationInFocus(): number {
+    const { focus } = state;
+    if (focus.only || focus.gen?.length !== 1) return 0;
+    for (const [key, values] of Object.entries(focus)) if (key !== 'gen' && Array.isArray(values) && values.length) return 0;
+    return Number(focus.gen[0]) || 0;
 }
 let shownLine = '';
 
@@ -266,6 +305,22 @@ function showSelectionBar(): void {
     byId('seltopool').classList.toggle('hid', !selected.some((id) => ranked.has(id)));
     // only your own items can be deleted (a pack's Pokémon can't), and only all together
     byId('seldel').classList.toggle('hid', !selected.length || !selected.every(isOwnItem));
+    byId('seledit').classList.toggle('hid', selected.length !== 1 || !(isOwnItem(selected[0]!) || isPokemonList()));
+    // on touch screens: one tap per tier, so nothing has to be scrolled to
+    setHtml(
+        byId('seltiers'),
+        html`${state.tiers.map((tier) => html`<button data-tid="${tier.id}" style="background:${tier.color};color:${labelTextColor(tier)}">${tier.label || '·'}</button>`)}`,
+    );
+}
+
+/** The first-visit hint above the pool has done its job once something is ranked (or it's closed). */
+function hintSeen(): void {
+    const hint = byId('phint');
+    if (hint.classList.contains('hid')) return;
+    hint.classList.add('hid');
+    try {
+        local.set('pt_tips', '1');
+    } catch {}
 }
 
 /** The selection in screen order (tiers top to bottom, then the pool). */
@@ -274,6 +329,19 @@ export const selectedInOrder = (): ItemId[] => board.selectedInOrder();
 export const selectAllIn = (area: 'tiers' | 'pool'): void => board.selectAllIn(area);
 
 export const moveSelectionTo = (tierId: string): void => board.moveSelectionTo(tierId);
+
+/** Moves a tier up (-1) or down (1) one place. */
+/** Puts one item at the end of a tier, leaving the selection as it was. */
+export function placeInTier(id: ItemId, tierId: string): void {
+    const kept = [...state.selection];
+    const keptSource = state.selectionSource;
+    board.select([id], 'pool');
+    board.moveSelectionTo(tierId);
+    board.select(kept, keptSource);
+    showSelectionBar();
+}
+
+export const moveTier = (tierId: string, direction: number): void => board.moveTier(tierId, direction);
 
 /** Which area the pointer was last over, for Ctrl/⌘+A. */
 export const pointerArea = (): 'tiers' | 'pool' => board.pointerArea();
@@ -305,6 +373,20 @@ export async function resetList(): Promise<void> {
     placeAllTiles();
     autosave();
     toast('List reset. Ctrl/⌘+Z to undo');
+}
+
+/**
+ * After a number key ranks something found by searching: the next match in the pool is selected,
+ * so "char", 2, 2, 3 ranks a whole line without the mouse. Does nothing when there's no search.
+ */
+export function selectNextMatch(): void {
+    if (!searchQuery() || state.selection.size) return;
+    const next = [...byId('pgrid').querySelectorAll<HTMLElement>('.pi')].find((tile) => tile.offsetParent !== null);
+    if (!next) return;
+    state.selection = new Set([Number(next.dataset.id)]);
+    state.selectionSource = 'pool';
+    syncSelection();
+    showSelectionBar();
 }
 
 /** A tier in the next colour of the palette. */
@@ -348,7 +430,7 @@ export function setupBoard(): void {
         source,
         pool: byId('pgrid'),
         poolArea: byId('psec'),
-        tiersHeader: byId('focusbar'),
+        tiersHeader: byId('thead'),
         ghost: byId('dghost'),
         marquee: byId('marq'),
         tileStore: tileById,
@@ -370,7 +452,11 @@ export function setupBoard(): void {
         },
         pictureLoaded: markPixelArt,
         onChange: autosave,
-        onSelect: showSelectionBar,
+        onSelect: () => {
+            // with something selected, the keyboard ranks (1–9): it mustn't type into the search box
+            if (state.selection.size && document.activeElement === byId('psearch')) byId('psearch').blur();
+            showSelectionBar();
+        },
         onTileOpen(id) {
             if (isOwnItem(id)) openItemEditor(id);
             else if (isPokemonList()) openQuickPicker(id);
@@ -463,4 +549,32 @@ export function setupBoard(): void {
     byId('selallbtn').onclick = () => selectAllIn('pool');
     setupChoiceMenu({ buttonId: 'psortbtn', menuId: 'psortmenu', current: () => state.poolOrder.by, choose: choosePoolOrder });
     byId('clrselbtn').onclick = clearSelection;
+    byId('seltiers').onclick = (e) => {
+        const tierId = (e.target as HTMLElement).closest<HTMLElement>('[data-tid]')?.dataset.tid;
+        if (tierId) moveSelectionTo(tierId);
+    };
+    byId('seledit').onclick = () => {
+        const [id] = state.selection;
+        if (id == null) return;
+        if (isOwnItem(id)) openItemEditor(id);
+        else if (isPokemonList()) openQuickPicker(id);
+    };
+    byId('phintx').onclick = hintSeen;
+
+    // the pool's bar keeps search, Add items and Quick rank in sight; ⋯ shows the rest, and stays as you left it
+    const moreButton = byId('pmorebtn');
+    const showMore = (open: boolean): void => {
+        byId('pfilt').classList.toggle('full', open);
+        moreButton.setAttribute('aria-expanded', String(open));
+        moreButton.textContent = open ? 'Less' : '⋯';
+    };
+    showMore(local.get('pt_poolfull') === '1');
+    moreButton.onclick = () => {
+        const open = !byId('pfilt').classList.contains('full');
+        showMore(open);
+        try {
+            local.set('pt_poolfull', open ? '1' : '0');
+        } catch {}
+        measureRowWidth();
+    };
 }

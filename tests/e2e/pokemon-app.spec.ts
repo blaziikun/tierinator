@@ -61,7 +61,7 @@ test('a move link opened here is an ordinary shared list: only the app it was ma
     await page.goto('about:blank'); // a new page load, as following the link would be
     await page.goto('/' + hash);
     await page.waitForFunction(() => !!window.__app?.state.currentListMeta()?.preview);
-    await expect(page.locator('#sharetext')).toContainText("You're looking at a shared list");
+    await expect(page.locator('#sharetext')).toContainText('Someone shared this list with you');
     await expect(page.locator('#sharekeep')).toHaveText('Keep a copy');
     await page.click('#sharekeep');
     await expect(page.locator('#sharebar')).toBeHidden();

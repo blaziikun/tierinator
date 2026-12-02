@@ -11,6 +11,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { html, setHtml } from 'tier-engine/safe';
+import { local } from '../../core/local';
 import { byId } from '../../lib/dom';
 import { hideProgress, progress, showProgress, toast, updateProgress } from '../../lib/ui';
 import { addImageFiles, addItems, type NewItem } from '../items/items';
@@ -25,7 +26,13 @@ let webResults: WebResults = [];
 const closeAddItems = (): void => void byId('addm').classList.remove('show');
 const chosenSource = (): WebSource => WEB_SOURCES[byId<HTMLSelectElement>('websrc').value] ?? WEB_SOURCES.wiki!;
 
-export function openAddItems(tab: AddTab = 'up'): void {
+/** Opens on the tab you used last; the first time, on typing names (the quickest way to a list with pictures). */
+const usualTab = (): AddTab => {
+    const last = local.get('pt_addtab');
+    return last === 'up' || last === 'web' || last === 'wiki' || last === 'url' ? last : 'txt';
+};
+
+export function openAddItems(tab: AddTab = usualTab()): void {
     byId('addm').classList.add('show');
     showTab(tab);
 }
@@ -38,6 +45,7 @@ function showTab(tab: string): void {
         panel.classList.toggle('hid', panel.dataset.p !== tab);
     });
     if (tab === 'web') byId('webq').focus();
+    if (tab === 'txt') byId('addtxt').focus();
     if (tab === 'wiki') byId('wkurl').focus();
 }
 
@@ -123,9 +131,13 @@ const uploadInput = Object.assign(document.createElement('input'), { type: 'file
 export function setupAddItems(): void {
     byId('addtabs').addEventListener('click', (e) => {
         const tab = (e.target as HTMLElement).closest<HTMLElement>('button')?.dataset.t;
-        if (tab) showTab(tab);
+        if (!tab) return;
+        showTab(tab);
+        try {
+            local.set('pt_addtab', tab);
+        } catch {}
     });
-    byId('addbtn').onclick = () => openAddItems('up');
+    byId('addbtn').onclick = () => openAddItems();
     byId('addx').onclick = closeAddItems;
     byId('addm').addEventListener('click', (e) => {
         if (e.target === e.currentTarget) closeAddItems();

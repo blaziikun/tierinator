@@ -7,7 +7,6 @@
 import { readableTextOn } from 'tier-engine/core';
 import { measureContext, wrapText } from 'tier-engine/export';
 import { engineView } from '../../core/app';
-import { DEFAULT_SWATCHES } from '../../core/defaults';
 import { entries, entryById, familyMembers, familyOf, rebuildEntries } from '../../core/items';
 import { autosave } from '../../core/persist';
 import { spriteBlobs, spriteUrls, state } from '../../core/state';
@@ -20,7 +19,6 @@ import { copyPick, pickFromUrl, pickUpload, setPick, spriteSrc } from '../sprite
 import { extraPictures, galleryTarget } from '../studio/gallery';
 import { refreshTagUI, setTags } from '../tags/tags';
 import { placeAllTiles } from '../tier-board/board';
-import { palette } from '../tier-board/tier-editor';
 import { afterFamilyChange } from '../variants/variants';
 
 /** Everything that can describe a new item; only the name is needed. */
@@ -44,13 +42,12 @@ export const ownItem = (id: ItemId | null): OwnItem | undefined => state.ownItem
 //  TEXT TILES (items without a picture)
 // ═════════════════════════════════════════════════════════════════════════════
 
-/** The same colour every time for the same name, from your tier colours. */
-function tileColor(name: string): string {
-    let hash = 0;
-    for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-    const colors = palette.length ? palette : DEFAULT_SWATCHES;
-    return colors[hash % colors.length]!;
-}
+/**
+ * One quiet slate for every text tile, with a lighter edge so it shows on any row. A tile in a tier's colour reads as
+ * belonging to that tier, and a black one vanishes on the page.
+ */
+const TILE_FILL = '#2b2d35';
+const TILE_EDGE = '#454854';
 
 /** A 256 px tile (slightly rounded corners) with the name written as large as it fits. */
 export async function textTile(name: string): Promise<Blob> {
@@ -60,11 +57,16 @@ export async function textTile(name: string): Promise<Blob> {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = SIZE;
     const g = canvas.getContext('2d')!;
-    const background = tileColor(name);
+    const background = TILE_FILL;
     g.fillStyle = background;
     g.beginPath();
     g.roundRect(0, 0, SIZE, SIZE, 10);
     g.fill();
+    g.strokeStyle = TILE_EDGE;
+    g.lineWidth = 4;
+    g.beginPath();
+    g.roundRect(2, 2, SIZE - 4, SIZE - 4, 9);
+    g.stroke();
 
     // the largest font size where the wrapped name (and every single word) fits
     let fontSize = 72;

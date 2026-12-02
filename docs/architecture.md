@@ -61,6 +61,7 @@ src/lib/                    ← could be copied into another project as-is
 ├── images.ts               is it really a picture? size limits, SVG → PNG, trimming, cropping, smaller copies of big uploads
 ├── zip.ts                  reading zips safely (zip-bomb limits), writing them
 ├── choice-menu.ts          a button's menu of radio-like choices (the Pool menu, the pool's order)
+├── back.ts                 the browser's Back closes the open window instead of leaving the site
 └── dom, ui, net            small helpers: byId, toasts (with Undo) and questions, fetch with timeouts
 
 (Safe HTML, share-link packing, CSV, the backup file, the checks for untrusted data and colour maths are the engine's:
@@ -102,7 +103,7 @@ src/features/               ← one box per thing you can do
 ├── pokemon-app/            New Pokémon list, and Copy to PokeRank… (a Pokémon list sent to the Pokémon app in a link)
 ├── export/ stats/          Export ▾ (layout.ts gives the engine the list and the theme; export.ts: SVG and PNG through
 │                           tier-engine/export, the PDF drawn here on the engine's layout), the stats window
-├── stream/                 stream mode: a presenter view for ranking live on video (below)
+├── stream/                 one at a time: the tiers big and one item to rank, also how a new list opens (below)
 └── …                       quick-rank, head-to-head, find, tags, variants, forms, keyboard, onboarding
 ```
 
@@ -132,6 +133,11 @@ page's ids (`#tsec`, `#pgrid`) and so win wherever they say something different.
 
 ### Internal names {1.2}
 
+The top bar holds only the groups ticked for it; every other `[data-bar]` group is moved, as the same DOM node with the
+same ids, into the More menu (`#morepop`), so a control works the same from either place. A phone gives Undo, Style and
+the logo to More whatever is ticked. The pool's bar does the same in place: `.pmore` controls show once ⋯ is pressed
+(`pt_poolfull`), and Style folds everything past themes and colours (`pt_stylefull`).
+
 The browser tab shows the open list's name (top-bar.ts, `renderListButton`), and the site's name only when no list is
 open.
 
@@ -152,6 +158,11 @@ the board's hover tips, selection and tier controls can't appear on camera. Each
 key handler (capture, on `window`) takes every key before the shortcut layers in `features/keyboard`. The plain
 logic (queue order, seeded shuffle, what comes next, the remembered options in `pt_stream`) is `stream-queue.ts`,
 with unit tests.
+
+A new list with things in it opens the same view on its own (`first.ts`, called where a template, the Pokémon pack or
+a new Pokémon list is opened by hand): last time's options, the list's theme, no fullscreen, and the way out reads
+"Show everything". Leaving that without ranking anything stores `pt_startfull`, and new lists open on the whole board
+from then on; the box in the options window sets it back.
 
 ## The rules between boxes {2}
 

@@ -286,3 +286,125 @@ body.bar-wrap #toolbar.hbar {
 body.barsoff #htoggle {
     display: flex;
 }
+
+/* ── More ▾: every group that isn't ticked for the bar ── */
+#morepop {
+    padding: 8px;
+    gap: 2px;
+    min-width: 230px;
+}
+
+#morepop .tbg {
+    order: var(--o);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 1px 2px;
+}
+
+#morepop .tbg > button,
+#morepop .tbg > select {
+    flex: 1;
+    text-align: left;
+    justify-content: flex-start;
+    background: none;
+    border-color: transparent;
+}
+
+#morepop .tbg > button:hover,
+#morepop .tbg > select:hover {
+    background: var(--hover);
+}
+
+#morepop .tbg .tbl {
+    padding-left: 10px;
+    min-width: 84px;
+}
+
+#morepop .tbg input[type="range"] {
+    flex: 1;
+}
+
+/* ── the list's name, above its tiers: what you see is what you'll send ── */
+#thead {
+    display: contents;
+}
+
+#focusbar {
+    order: -1;
+}
+
+#btitle {
+    margin: 4px 0 6px;
+    font-family: var(--font-head);
+    font-weight: var(--w-head, 600);
+    font-size: clamp(22px, 2.3vw, 30px);
+    line-height: 1.15;
+    grid-column: 1 / -1;
+    flex-shrink: 0;
+}
+
+#btitlebtn {
+    all: unset;
+    cursor: text;
+    overflow-wrap: anywhere;
+    border-radius: var(--r-chip);
+}
+
+#btitlebtn:hover {
+    text-decoration: underline dotted var(--muted);
+    text-underline-offset: 6px;
+}
+
+#btitlebtn:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+}
+
+#btitlein {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--border2);
+    border-radius: 0;
+    padding: 0;
+}
+
+#listbtn.aslogo .logo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* touch screens have no keys and no hover: don't offer either */
+@media (hover: none) and (pointer: coarse) {
+    .pop kbd,
+    [data-bar="hover"],
+    [data-bar="keys"] {
+        display: none !important;
+    }
+}
+
+/* someone else's list, opened from a link: the list and nothing else until it's kept */
+body.viewing #toolbar,
+body.viewing #pfilt,
+body.viewing #phint,
+body.viewing #findbox,
+body.viewing .tctrl,
+body.viewing .tadd {
+    display: none !important;
+}
+
+/* the one filled button in the bar: what a finished list is for */
+#toolbar button.accent,
+#toolbar button.accent:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    margin: 0 6px;
+}
+
+#toolbar button.accent:hover {
+    background-color: color-mix(in srgb, var(--accent) 86%, var(--bg));
+}

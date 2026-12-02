@@ -95,7 +95,25 @@ export const test = base.extend<{ errors: string[] }>({
         );
         await context.addInitScript(() => {
             try {
+                // first-visit.spec.ts looks at the site as a visitor gets it: nothing stored at all
+                if (sessionStorage.getItem('visitor')) return;
                 localStorage.setItem('pt_tips', '1');
+                // every control in sight, as someone who has ticked them all would have it: most tests are about
+                // one control and shouldn't have to open More, ⋯ or a fold to reach it. Once per tab, so a test
+                // that changes or clears these keeps what it did across a reload. first-visit.spec.ts covers
+                // what a visitor gets instead.
+                if (!sessionStorage.getItem('seeded')) {
+                    sessionStorage.setItem('seeded', '1');
+                    const everything: Record<string, string> = {
+                        pt_bar: JSON.stringify({ hide: ['logo', 'stream', 'share'] }),
+                        pt_poolfull: '1',
+                        pt_stylefull: '1',
+                        pt_startfull: '1',
+                        pt_addtab: 'up',
+                    };
+                    for (const [key, value] of Object.entries(everything))
+                        if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+                }
             } catch {}
         });
         await use(context);

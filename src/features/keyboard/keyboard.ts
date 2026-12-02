@@ -8,7 +8,7 @@ import { engineView } from '../../core/app';
 import { undo } from '../../core/history';
 import { isPokemonList, state } from '../../core/state';
 import { byId } from '../../lib/dom';
-import { closePopovers, toast } from '../../lib/ui';
+import { closePopovers } from '../../lib/ui';
 import { openAddItems } from '../add-items/add-items';
 import { closeAppearance } from '../appearance/panel';
 import { downloadListFile } from '../files/files';
@@ -19,7 +19,7 @@ import { closeQuickPicker, quickPicker, stepQuickPicker } from '../quick-picker/
 import { placeQuickRankItem, quickRankBack, startQuickRank } from '../quick-rank/quick-rank';
 import { customStudio, stepCustomStudio } from '../studio/custom-studio';
 import { nextUnpicked, stepPokemon, studio } from '../studio/studio';
-import { clearSelection, moveSelectionTo, pointerArea, selectAllIn } from '../tier-board/board';
+import { clearSelection, moveSelectionTo, pointerArea, selectAllIn, selectNextMatch } from '../tier-board/board';
 
 import { hideTip } from '../tier-board/hover-tip';
 
@@ -179,7 +179,7 @@ function tierListKeys(e: KeyboardEvent, key: string): void {
         const tier = state.tiers[Number(key) - 1];
         if (tier) {
             moveSelectionTo(tier.id);
-            toast(`Moved to ${tier.label}`);
+            selectNextMatch();
         }
     } else if ((key === '0' || e.key === 'Delete' || e.key === 'Backspace') && state.selection.size) {
         e.preventDefault();

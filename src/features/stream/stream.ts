@@ -34,6 +34,8 @@ const stream = {
     /** The item just placed: its tile arrives with a little bounce. */
     justPlaced: null as ItemId | null,
     hintsHidden: false,
+    /** Opened on its own for a new list, not from its button: no fullscreen, and leaving says "Show everything". */
+    quiet: false,
     /** True while the real fullscreen is ours: leaving it (the browser's own Esc) leaves stream mode too. */
     inFullscreen: false,
 };
@@ -81,6 +83,7 @@ function openStreamOptions(): void {
     byId<HTMLSelectElement>('streamorder').value = options.order;
     byId<HTMLSelectElement>('streamwhich').value = options.fromScratch ? 'all' : 'unranked';
     byId<HTMLInputElement>('streamnames').checked = options.showNames;
+    byId<HTMLInputElement>('streamfirst').checked = local.get('pt_startfull') !== '1';
     byId('streamm').classList.add('show');
     byId('streamgo').focus();
 }
@@ -91,14 +94,27 @@ const poolShown = (): ItemId[] =>
         .filter((tile) => tile.style.display !== 'none')
         .map((tile) => Number(tile.dataset.id));
 
-function startStream(): void {
-    stream.options = checkStreamOptions({
-        background: byId<HTMLSelectElement>('streambg').value,
-        order: byId<HTMLSelectElement>('streamorder').value,
-        fromScratch: byId<HTMLSelectElement>('streamwhich').value === 'all',
-        showNames: byId<HTMLInputElement>('streamnames').checked,
-    });
-    saveOptions();
+/**
+ * Starts it. `quiet` is how a new list opens: last time's choices, no questions, no fullscreen, and nothing said if
+ * there's nothing to rank.
+ */
+function startStream(quiet = false): void {
+    if (quiet) {
+        if (stream.active || !state.tiers.length || !poolShown().length) return;
+        stream.options = { ...readSavedOptions(), background: 'theme', fromScratch: false };
+    } else
+        stream.options = checkStreamOptions({
+            background: byId<HTMLSelectElement>('streambg').value,
+            order: byId<HTMLSelectElement>('streamorder').value,
+            fromScratch: byId<HTMLSelectElement>('streamwhich').value === 'all',
+            showNames: byId<HTMLInputElement>('streamnames').checked,
+        });
+    if (!quiet) {
+        saveOptions();
+        try {
+            local.set('pt_startfull', byId<HTMLInputElement>('streamfirst').checked ? '0' : '1');
+        } catch {}
+    }
     if (!stream.options.fromScratch && !poolShown().length) {
         toast(
             state.searchQuery || state.tagFilter !== 'all' || isFocused()
@@ -141,15 +157,19 @@ function startStream(): void {
         justPlaced: null,
         active: true,
         inFullscreen: false,
+        quiet,
     });
     const stage = byId('stream');
     stage.dataset.bg = stream.options.background;
     stage.classList.toggle('names', stream.options.showNames);
     stage.classList.toggle('nohints', stream.hintsHidden);
+    stage.classList.toggle('quiet', quiet);
+    byId('sleave').firstChild!.textContent = quiet ? 'Show everything ' : 'Leave ';
+    byId('sdoneleave').textContent = quiet ? 'See the list' : 'Leave';
     stage.classList.remove('hid');
     document.body.classList.add('streaming');
     // real fullscreen where the browser offers it (not iPhones); the full window is fine without it
-    if (document.fullscreenEnabled && !document.fullscreenElement)
+    if (!quiet && document.fullscreenEnabled && !document.fullscreenElement)
         stage
             .requestFullscreen()
             .then(() => {
@@ -180,7 +200,13 @@ function leaveStream(): void {
     placeAllTiles(); // the board was hidden: measure it again
     const ranked = rankedIds();
     const done = stream.queue.filter((id) => ranked.has(id)).length;
-    toast(`Left stream mode: ${done} of ${stream.queue.length} ranked`);
+    if (stream.quiet && !done) {
+        // opened on its own and left untouched: that's a no, so new lists open on the whole board from now on
+        try {
+            local.set('pt_startfull', '1');
+        } catch {}
+        toast('New lists will open on the whole board from now on. One at a time is under More.', 4000);
+    } else toast(`${done} of ${stream.queue.length} ranked`);
     const button = byId('streambtn');
     (button.offsetParent ? button : byId('tsec')).focus();
 }
@@ -430,10 +456,17 @@ function onStreamKey(e: KeyboardEvent): void {
 }
 
 // ── wiring (runs on first use, from start.ts) ──
+/** A new list with things in it opens on the first one, large (first.ts decides whether). */
+export const startQuietly = (): void => startStream(true);
+
+let ready = false;
+
 export function setupStream(): void {
+    if (ready) return; // a new list can get here before the button does
+    ready = true;
     byId('streambtn').onclick = openStreamOptions;
     byId('lstream').onclick = openStreamOptions;
-    byId('streamgo').onclick = startStream;
+    byId('streamgo').onclick = () => startStream();
     byId('streamm').addEventListener('keydown', (e) => {
         if (e.key === 'Escape') byId('streamm').classList.remove('show');
     });

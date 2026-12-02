@@ -12,7 +12,7 @@
 import { isRecord, MAX_LINK_LIST_BYTES, packForLink, unpackFromLink } from 'tier-engine/core';
 import { entryById } from '../../core/items';
 import { local } from '../../core/local';
-import { toSnapshot } from '../../core/persist';
+import { autosave, toSnapshot } from '../../core/persist';
 import { isKnownPictureAddress } from '../../core/picture-sites';
 import { addListMeta, currentListMeta, onListOpen, saveListIndex, session, spriteBlobs, state } from '../../core/state';
 import type { ItemId, OwnItem } from '../../core/types';
@@ -21,6 +21,7 @@ import { askText, closePopovers, toast } from '../../lib/ui';
 import { useTextTile } from '../items/items';
 import { dropEmptyStartingList, forgetList, openList, openStartingList, renderListMenu } from '../lists/lists';
 import { genericPacks } from '../packs/packs';
+import { placeAllTiles } from '../tier-board/board';
 
 const LINK_PREFIX = '#l=';
 /** Longer links get cut off by chat apps; lists that big are better sent as a file. */
@@ -211,6 +212,16 @@ async function keepSharedList(): Promise<void> {
     toast(`“${meta.name}” is one of your lists now`);
 }
 
+/** The same things as a list of your own, with nothing ranked yet. */
+async function rankSharedYourself(): Promise<void> {
+    if (!currentListMeta()?.preview) return;
+    await keepSharedList();
+    for (const tier of state.tiers) tier.items = [];
+    placeAllTiles();
+    autosave();
+    toast('Yours to rank: everything is back in the pool');
+}
+
 async function closeSharedList(): Promise<void> {
     const meta = currentListMeta();
     if (!meta?.preview) return;
@@ -223,8 +234,9 @@ async function closeSharedList(): Promise<void> {
 const syncShareBar = (): void => {
     const meta = currentListMeta();
     byId('sharebar').classList.toggle('hid', !meta?.preview);
-    byId('sharetext').textContent = "You're looking at a shared list. Keep a copy to make it yours; otherwise it's gone when you close it.";
-    byId('sharekeep').textContent = 'Keep a copy';
+    // someone else's list is shown as a list, not as an editor: the tools come back once it's kept
+    document.body.classList.toggle('viewing', !!meta?.preview);
+    byId('sharetext').textContent = 'Someone shared this list with you. Rank the same things yourself, or keep a copy of theirs.';
     const holding = !!heldBack && heldBack.listId === meta?.id;
     const button = byId('sharepics');
     button.classList.toggle('hid', !holding);
@@ -239,6 +251,7 @@ const syncShareBar = (): void => {
 export function setupShare(): void {
     byId('sharebtn').onclick = () => void copyShareLink();
     byId('sharekeep').onclick = () => void keepSharedList();
+    byId('sharerank').onclick = () => void rankSharedYourself();
     byId('shareclose').onclick = () => void closeSharedList();
     byId('sharepics').onclick = () => void showHeldBackPictures();
     onListOpen(syncShareBar);

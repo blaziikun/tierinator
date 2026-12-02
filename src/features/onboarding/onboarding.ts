@@ -25,11 +25,15 @@ export function showWelcomeOnce(): void {
     if (!byId('start').classList.contains('hid') || !byId('sharebar').classList.contains('hid')) return;
     try {
         if (local.get('pt_tips')) return;
-        local.set('pt_tips', '1');
     } catch {
         return;
     }
-    byId('tipsm').classList.add('show');
+    // one line above the pool, gone once something is ranked (board.ts): nobody reads a window of tips
+    const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+    byId('phinttext').textContent = touch
+        ? 'Hold a picture, then drag it into a tier. Or tap it, then tap a tier.'
+        : 'Drag a picture into a tier, or click it and press a number. Right-click one for more.';
+    byId('phint').classList.remove('hid');
 }
 
 export function nudgeBackup(): void {

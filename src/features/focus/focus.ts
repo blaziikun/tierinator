@@ -115,6 +115,7 @@ export function setupFocus(): void {
     byId('focusbtn').onclick = (e) => openFocusPicker(e.currentTarget as Element);
     byId('focusedit').onclick = (e) => openFocusPicker(e.currentTarget as Element);
     byId('focusclr').onclick = () => setBoardFocus({});
+    byId('focusnext').onclick = (e) => setBoardFocus({ gen: [(e.currentTarget as HTMLElement).dataset.gen!] });
     onListOpen(() => {
         if (!isPokemonList()) state.focus = {};
         syncFocusButton();

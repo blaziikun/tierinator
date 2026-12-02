@@ -22,6 +22,14 @@ test('quick rank: number keys place items, Back takes the last one out again', a
     expect(errors).toEqual([]);
 });
 
+/** ⇅ on the first tier. A touch screen has no buttons on the rows: moving and sorting a tier are in its own window. */
+async function sortFirstTier(page: import('@playwright/test').Page): Promise<void> {
+    if (test.info().project.name === 'phone') {
+        await page.locator('#tsec .tlbl').first().click();
+        await page.click('#edsort');
+    } else await page.locator('#tsec .trow').first().locator('button', { hasText: '⇅' }).click();
+}
+
 test('head to head: the answers decide the order; Ctrl+Z undoes it', async ({ page, errors }) => {
     await openPokemonList(page);
     await page.evaluate(() => {
@@ -32,13 +40,13 @@ test('head to head: the answers decide the order; Ctrl+Z undoes it', async ({ pa
         state.tiers[0].items = [1, 4, 7, 25];
         window.__app.board.renderTiers();
     });
-    await page.locator('#tsec .trow').first().locator('button', { hasText: '⇅' }).click();
+    await sortFirstTier(page);
     await expect(page.locator('#h2h')).toHaveClass(/show/);
     while (await page.locator('#h2h.show').count()) await page.click('#h2hb');
     // "second is better" every time keeps each new item after the ones before it: the order stays
     expect((await tiers(page))[0]).toEqual([1, 4, 7, 25]);
 
-    await page.locator('#tsec .trow').first().locator('button', { hasText: '⇅' }).click();
+    await sortFirstTier(page);
     while (await page.locator('#h2h.show').count()) await page.click('#h2ha');
     expect((await tiers(page))[0]).toEqual([25, 7, 4, 1]);
     await page.keyboard.press('Control+z');

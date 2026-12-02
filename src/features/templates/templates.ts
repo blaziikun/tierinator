@@ -26,9 +26,11 @@ import { closePopovers, hideProgress, progress, showProgress, toast, updateProgr
 import { wikimediaFileOf } from '../credits/credits';
 import { findPictureCredits } from '../credits/wiki-credits';
 import { addItem, useTextTile } from '../items/items';
+import { switchPoolSide } from '../layout/layout';
 import { createList } from '../lists/lists';
 import { newPokemonList } from '../pokemon-app/pokemon-app';
 import { closeStartScreen } from '../start/start';
+import { rankOneAtATimeFirst } from '../stream/first';
 import { placeAllTiles, renderTiers } from '../tier-board/board';
 import { POKEMON_PACK, suggestTemplateAddress } from './template-addresses';
 import { findFreePictures, type LeadPicture, WIKIPEDIA_API } from './wiki-pictures';
@@ -94,12 +96,41 @@ async function loadCatalogue(): Promise<void> {
     renderCards();
 }
 
+/** What people type → the words the templates use. Singular and plural both land here (see `ALSO_CALLED`). */
+const SAME_THING: string[][] = [
+    ['movie', 'film', 'cinema'],
+    ['tv', 'show', 'series', 'television'],
+    ['game', 'video game', 'gaming'],
+    ['football', 'soccer'],
+    ['food', 'snack', 'dish', 'meal'],
+    ['sweet', 'candy', 'chocolate'],
+    ['drink', 'beverage'],
+    ['song', 'music', 'album', 'band', 'artist'],
+    ['country', 'nation', 'flag'],
+    ['animal', 'pet', 'creature'],
+    ['car', 'vehicle'],
+    ['space', 'planet', 'astronomy'],
+    ['book', 'novel'],
+    ['sport', 'team', 'club'],
+];
+const ALSO_CALLED: Record<string, string[]> = {};
+for (const group of SAME_THING)
+    for (const word of group) {
+        const others = group.filter((other) => other !== word);
+        ALSO_CALLED[word] = others;
+        ALSO_CALLED[word + 's'] = [word, ...others];
+        if (word.endsWith('y')) ALSO_CALLED[word.slice(0, -1) + 'ies'] = [word, ...others];
+    }
+
 /** The cards that match the search box and the category. */
 function renderCards(): void {
     if (!gallery.entries) return;
     const query = byId<HTMLInputElement>('tplq').value.trim().toLowerCase();
     const category = byId<HTMLSelectElement>('tplcat').value;
-    const fits = (entryCategory: string, text: string) => (!category || entryCategory === category) && text.toLowerCase().includes(query);
+    // people search for the word they'd say: "movies" finds films, "football" finds the clubs
+    const words = [query, ...(ALSO_CALLED[query] ?? [])];
+    const fits = (entryCategory: string, text: string) =>
+        (!category || entryCategory === category) && words.some((word) => text.toLowerCase().includes(word));
     const entries = gallery.entries.filter((entry) =>
         fits(entry.category, [entry.title, entry.category, entry.description || ''].join(' ')),
     );
@@ -248,6 +279,9 @@ async function addTemplateItems(template: Template): Promise<void> {
     else toast(added);
 }
 
+/** Past this many, the pool goes under the tiers. */
+const BIG_LIST = 150;
+
 /** Opens a template as a new list. False if it couldn't be read (the toast says so). */
 async function openTemplate(id: string): Promise<boolean> {
     if (gallery.busy || !isTemplateId(id)) return false;
@@ -267,6 +301,9 @@ async function openTemplate(id: string): Promise<boolean> {
         if (template.tiers) useTemplateTiers(template.tiers);
         await addTemplateItems(template);
         if (fromStartScreen) closeStartScreen();
+        // a long list is easier to look through under the tiers than in a strip beside them
+        if (template.items.length > BIG_LIST && state.poolAsSidebar) switchPoolSide(false);
+        void rankOneAtATimeFirst();
         return true;
     } finally {
         gallery.busy = false;
@@ -277,6 +314,7 @@ async function openPokemonPack(): Promise<void> {
     if (isOpen()) closeTemplateGallery();
     if (isStartScreenShowing()) closeStartScreen();
     await newPokemonList('My Pokémon tier list');
+    void rankOneAtATimeFirst();
 }
 
 /**

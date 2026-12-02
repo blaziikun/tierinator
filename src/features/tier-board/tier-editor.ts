@@ -16,10 +16,17 @@ import type { Tier } from '../../core/types';
 import { byId } from '../../lib/dom';
 import { ask, closePopovers, onPopoversClose, placePopover, toast } from '../../lib/ui';
 import { labelTextColor, rowBackground } from '../appearance/theme';
-import { renderTiers } from './board';
+import { startHeadToHead } from '../head-to-head/head-to-head';
+import { moveTier, renderTiers } from './board';
 
 /** The tier being edited and how it looked before (to undo an unsaved preview). */
-export const tierEditor: { editingId: string | null; before: Tier | null } = { editingId: null, before: null };
+export const tierEditor: { editingId: string | null; before: Tier | null; added: boolean; cancelled: boolean } = {
+    editingId: null,
+    before: null,
+    /** The tier being edited was added a moment ago: Cancel takes it away again. */
+    added: false,
+    cancelled: false,
+};
 /** The whole tier list when the editor opened, for undo. */
 let tiersBeforeEdit: string | null = null;
 /** The whole undo step from before the edit, pushed only if the edit changed the tiers. */
@@ -56,11 +63,18 @@ export function previewTierEdit(): void {
     paintTier(tier);
 }
 
-export function openTierEditor(tierId: string, anchor: Element): void {
+export function openTierEditor(tierId: string, anchor: Element, justAdded = false): void {
     const tier = findTier(tierId);
     if (!tier) return;
     closePopovers();
     tierEditor.editingId = tierId;
+    tierEditor.added = justAdded;
+    tierEditor.cancelled = false;
+    const index = state.tiers.indexOf(tier);
+    byId<HTMLButtonElement>('edup').disabled = index === 0;
+    byId<HTMLButtonElement>('eddown').disabled = index === state.tiers.length - 1;
+    byId<HTMLButtonElement>('edsort').disabled = tier.items.length < 2;
+    byId<HTMLDetailsElement>('edpal').open = false;
     tierEditor.before = { ...tier, items: tier.items };
     tiersBeforeEdit = JSON.stringify(state.tiers);
     stepBeforeEdit = listHistory.checkpoint();
@@ -90,8 +104,19 @@ export function saveTierEdit(): void {
     autosave();
 }
 
-/** Closing without saving puts the tier back how it was. */
+/** Closing without saving puts the tier back how it was; Cancel on a tier added a moment ago takes it away again. */
 function discardUnsavedEdit(): void {
+    if (tierEditor.before && tierEditor.added && tierEditor.cancelled) {
+        const addedId = tierEditor.before.id;
+        tierEditor.before = null;
+        tierEditor.editingId = null;
+        tierEditor.added = false;
+        state.tiers = state.tiers.filter((tier) => tier.id !== addedId);
+        listHistory.discardLast();
+        renderTiers();
+        autosave();
+        return;
+    }
     if (tierEditor.before) {
         const tier = findTier(tierEditor.before.id);
         if (tier) {
@@ -207,7 +232,20 @@ export function setupTierEditor(): void {
         toast('Palette reset');
     };
     byId('edsave').onclick = saveTierEdit;
-    byId('edclose').onclick = closePopovers;
+    byId('edclose').onclick = () => {
+        tierEditor.cancelled = true;
+        closePopovers();
+    };
+    // the row's own buttons, for screens with no pointer to hover the row with
+    const afterSaving = (act: (tierId: string) => void) => () => {
+        const tierId = tierEditor.editingId;
+        if (!tierId) return;
+        saveTierEdit();
+        act(tierId);
+    };
+    byId('edup').onclick = afterSaving((tierId) => moveTier(tierId, -1));
+    byId('eddown').onclick = afterSaving((tierId) => moveTier(tierId, 1));
+    byId('edsort').onclick = afterSaving((tierId) => void startHeadToHead(tierId));
     byId<HTMLInputElement>('edlbl').onkeydown = byId<HTMLInputElement>('edsub').onkeydown = (e) => {
         if (e.key === 'Enter') saveTierEdit();
     };

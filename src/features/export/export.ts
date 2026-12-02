@@ -32,6 +32,7 @@ import {
     unrankedHeadingText,
     walkLayout,
 } from 'tier-engine/export';
+import { html, setHtml } from 'tier-engine/safe';
 import { listAsCsv } from '../../core/csv-format';
 import { dexLabel, entryById } from '../../core/items';
 import { autosave } from '../../core/persist';
@@ -347,11 +348,59 @@ async function sharePng(): Promise<void> {
 }
 
 // ── wiring (runs once at start-up, from start.ts) ──
+// ═════════════════════════════════════════════════════════════════════════════
+//  THE PREVIEW (the Share window shows the picture before you save it)
+// ═════════════════════════════════════════════════════════════════════════════
+
+/** Past this many pictures the preview waits to be asked for: drawing them all takes a moment. */
+const PREVIEW_LIMIT = 400;
+let previewRun = 0;
+let previewUrl = '';
+
+async function drawPreview(evenIfBig = false): Promise<void> {
+    const run = ++previewRun;
+    const image = byId<HTMLImageElement>('expprevimg');
+    const note = byId('expprevnote');
+    await fontsReady();
+    if (run !== previewRun) return;
+    const input = exportInput();
+    const layout = layoutExport(input);
+    const pictures = layout.rows.reduce((count, row) => count + row.tier.items.length, 0);
+    const scale = Math.max(1, state.exportOptions.imageSize / Math.max(layout.tileWidth, layout.tileHeight));
+    byId('exppxnote').textContent =
+        `about ${Math.round(layout.width * scale).toLocaleString()} × ${Math.round(layout.height * scale).toLocaleString()} px`;
+    const say = (text: string, offerAnyway = false): void => {
+        image.classList.add('hid');
+        setHtml(note, html`${text}${offerAnyway && html` <button class="link">Show it</button>`}`);
+    };
+    if (!pictures) return say('Nothing is ranked yet. Put a few things in tiers and the picture shows here.');
+    if (pictures > PREVIEW_LIMIT && !evenIfBig)
+        return say(`${pictures.toLocaleString()} pictures: the preview is off for lists this big.`, true);
+    if (image.classList.contains('hid')) say('Drawing the preview…');
+    const result = await renderPng(layout, input, { picture: exportPicture, detail: 96, cancelled: () => run !== previewRun });
+    if (run !== previewRun || !('png' in result)) return;
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(result.png);
+    image.src = previewUrl;
+    image.classList.remove('hid');
+    note.textContent = '';
+}
+
 export function setupExport(): void {
     byId('expbtn').onclick = () => {
         closePopovers();
         if (state.view !== 'tier') switchView('tier');
-        placePopover(byId('exppanel'), popoverAnchor('filebtn', 'listbtn'));
+        placePopover(byId('exppanel'), popoverAnchor('sharetop', 'morebtn', 'filebtn', 'listbtn'));
+        void drawPreview();
+    };
+    byId('sharetop').onclick = () => byId('expbtn').click();
+    byId('explink').onclick = () => byId('sharebtn').click();
+    byId('expfile').onclick = () => {
+        closePopovers();
+        byId('savebtn').click();
+    };
+    byId('expprevnote').onclick = (e) => {
+        if ((e.target as HTMLElement).closest('button')) void drawPreview(true);
     };
     const option = <K extends keyof typeof state.exportOptions>(
         id: string,
@@ -361,6 +410,7 @@ export function setupExport(): void {
         byId<HTMLInputElement>(id).onchange = (e) => {
             state.exportOptions[key] = read(e.target as HTMLInputElement);
             autosave();
+            void drawPreview();
         };
     };
     option('explbl', 'labelMode', (input) => input.value as LabelMode);

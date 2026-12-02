@@ -191,9 +191,10 @@ test.describe('on a 390 px phone', () => {
             [pretzel, waffle, brownie],
         );
         const bar = page.locator('#selbar');
-        const buttons = bar.locator('button:visible');
-        await expect(buttons).toHaveText(['Tag', 'Group', 'To pool', 'Delete', '✕']);
-        await expect(bar.locator('.hint')).toBeHidden();
+        // (a touch screen also gets the hint and a row of tier buttons under these: first-visit.spec.ts)
+        const buttons = bar.locator(':scope > button:visible');
+        await expect(buttons).toHaveText(['Tag', 'Variants…', 'To pool', 'Delete', '✕']);
+        if (test.info().project.name !== 'phone') await expect(bar.locator('.hint')).toBeHidden();
         const box = (await bar.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(390);

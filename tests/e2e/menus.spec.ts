@@ -225,8 +225,9 @@ test('a top bar layout saved before the Pool menu keeps the pool and Hide bar wh
     await saveOldLayout(['logo', 'stream', 'view']);
     await page.reload();
     await page.waitForFunction(() => !!window.__app?.state.session.listId);
-    await expect(page.locator('#toolbar [data-bar="pool"]')).toHaveClass(/barhid/);
-    await expect(page.locator('#toolbar [data-bar="hidebar"]')).toHaveClass(/barhid/);
+    // (hidden groups live under More)
+    await expect(page.locator('#morepop [data-bar="pool"]')).toHaveCount(1);
+    await expect(page.locator('#morepop [data-bar="hidebar"]')).toHaveCount(1);
     await page.keyboard.press('s');
     await expect(page.locator('#barlist .barrow[data-k="pool"] .bn')).toHaveText('Pool: beside, below or hidden');
     await expect(page.locator('#barlist .barrow[data-k="hidebar"] input')).not.toBeChecked();

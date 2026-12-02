@@ -113,7 +113,7 @@ Deeper: [architecture.md](architecture.md) (layers and rules), [decisions.md](de
 **How it works**
 
 ```
-tier-engine (github:blaziikun/tier-engine#v1.0.0)   the board, the saved format, undo, storage, share links,
+tier-engine (github:blaziikun/tier-engine#v1.1.0)   the board, the saved format, undo, storage, share links,
    │                                                 backups, CSV, group ranking, SVG / PNG export, the build plugin
    │ installed by tag, compiled by Tierinator's own Vite
    └── tierinator                                    every screen, Pokémon lists, templates, PDF   tierinator.com
@@ -194,7 +194,7 @@ list (template, Pokémon, file) replaces it (`emptyStartingList`, `dropEmptyStar
 | localStorage | `pt_lists` | The index: `{ id, name, kind, updated, count, pack?, preview? }` per list |
 | | `ptl_<listId>` | One list in the stored format (`StoredList`, `v: 10`) |
 | | `pt_cur`, `pt_tab` | The list open last; the tab in charge of saving |
-| | `pt_themes`, `pt_theme_default`, `pt_palette`, `pt_tiers`, `pt_bar`, `pt_view`, `pt_stream`, `pt_statk`, `pt_coll`, `pt_stlist`, `pt_tips`, `pt_firstseen`, `pt_lastbackup`, `pt_nudgesnooze` | Settings that belong to the browser, not a list |
+| | `pt_themes`, `pt_theme_default`, `pt_palette`, `pt_tiers`, `pt_bar`, `pt_view`, `pt_stream`, `pt_statk`, `pt_coll`, `pt_stlist`, `pt_tips`, `pt_poolfull`, `pt_stylefull`, `pt_startfull`, `pt_addtab`, `pt_firstseen`, `pt_lastbackup`, `pt_nudgesnooze` | Settings that belong to the browser, not a list |
 | IndexedDB `poketier4` (v3) | `sprites`: `"<listId>:<itemId>"`, `"<listId>:x<itemId>~<n>"` | Each list's pictures as Blobs (picked, uploaded, extra choices) |
 | | `gallery` | Your own pictures per Pokémon, shared by every list |
 | | `packs`: `"pokemon"`, `"gp:<packId>"` | Installed packs |
@@ -1170,7 +1170,7 @@ says to open files only from people you'd take a file from).
 
 ## Keeping my name out of it: the identity guard {19}
 
-**How it works:** I publish as "sayel" and keep my private details out of everything public. `scripts/identity-guard.ts`
+**How it works:** I publish as "gengii" and keep my private details out of everything public. `scripts/identity-guard.ts`
 (`pnpm guard`, and `pnpm guard --dist` after a build) fails if any of my private words shows up where it would become
 public: every tracked file and every earlier version of every file on every branch and tag, file and branch names, the
 names, emails and messages on commits and tags, picture metadata (PNG chunks, JPEG Exif, XMP and IPTC, SVG text), other

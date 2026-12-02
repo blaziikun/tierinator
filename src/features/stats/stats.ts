@@ -98,9 +98,10 @@ function overviewView(all: readonly Breakdown[]): SafeHtml {
         const totals = ids.map((id) => baseStatTotal(entryById.get(id))).filter((value): value is number => value != null);
         return totals.length ? Math.round(totals.reduce((sum, value) => sum + value, 0) / totals.length) : null;
     };
-    const facts = html`<div class="sfacts"><div><b>${ranked.size}</b><span>ranked of ${total} (${percent(ranked.size, total)})</span></div><div><b>${Math.max(0, total - ranked.size)}</b><span>still in the pool</span></div><div><b>${state.tiers.length}</b><span>tiers</span></div>${
-        inTier[0] && html`<div><b>${inTier[0].length}</b><span>in ${state.tiers[0]!.label}</span></div>`
-    }</div>`;
+    // one line, not a row of dashboard tiles: these are the only numbers that aren't already in the table below
+    const facts = html`<p class="sfacts"><b>${ranked.size}</b> of ${total} ranked (${percent(ranked.size, total)}), <b>${Math.max(0, total - ranked.size)}</b> still in the pool${
+        inTier[0] && html`, <b>${inTier[0].length}</b> in ${state.tiers[0]!.label}`
+    }.</p>`;
     if (!ranked.size)
         return html`${facts}<p class="note">Rank a few ${pokemon ? 'Pokémon' : 'items'} and your stats will show up here.</p>`;
 

@@ -6,16 +6,18 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { html, setHtml } from 'tier-engine/safe';
+import { pushHistory } from '../../core/history';
 import { entryById, familyMembers, familyOf, isOwnItem } from '../../core/items';
 import { autosave } from '../../core/persist';
 import { state, tileById } from '../../core/state';
 import type { ItemId, PictureChoice } from '../../core/types';
 import { byId } from '../../lib/dom';
 import { askText, toast } from '../../lib/ui';
+import { labelTextColor } from '../appearance/theme';
 import { creditLine } from '../credits/credits';
 import { pickFromUrl, pickUpload, spriteSrc } from '../sprites/sprites';
 import { refreshTagUI, setTags, tagChip } from '../tags/tags';
-import { applyFilters } from '../tier-board/board';
+import { applyFilters, placeAllTiles, placeInTier, removeFromTiers } from '../tier-board/board';
 import { hideTip } from '../tier-board/hover-tip';
 import { makeFamilyMain, setFamilyCombined, ungroupFamily } from '../variants/variants';
 import { createItem, ownItem, picturesOf, useTextTile } from './items';
@@ -49,9 +51,10 @@ export function openItemEditor(id: ItemId | null): void {
     const position = order.indexOf(id);
     byId('iedpos').textContent = position >= 0 ? `${position + 1} / ${order.length}` : '';
     renderEditorFamily(id);
+    renderEditorTiers(id);
     byId('ied').classList.add('show');
     // items from a wiki with no other pictures: look on the wiki straight away
-    if (item?.w && !item.pk && !choiceCount) void loadWikiPictures();
+    if (item?.w && !item.pk && !choiceCount) void loadWikiPictures(false);
 }
 
 export function closeItemEditor(): void {
@@ -109,6 +112,28 @@ function renderEditorPictures(id: ItemId, found: PictureChoice[] = []): number {
 }
 
 /** "Variant of …" or "3 variants: …", with the buttons that fit. */
+/** Where it is, and one press to put it somewhere else: no closing the window to drag it. */
+function renderEditorTiers(id: ItemId): void {
+    const here = state.tiers.find((tier) => tier.items.includes(id))?.id;
+    setHtml(
+        byId('iedtiers'),
+        html`${state.tiers.map((tier) => html`<button data-tid="${tier.id}" class="${tier.id === here ? 'on' : ''}" aria-pressed="${tier.id === here}" style="background:${tier.color};color:${labelTextColor(tier)}">${tier.label || '·'}</button>`)}<button data-tid="" class="${here ? '' : 'on'}" aria-pressed="${!here}">Pool</button>`,
+    );
+}
+
+function moveShownItem(tierId: string): void {
+    const id = itemEditor.id;
+    if (id == null) return;
+    if (tierId) placeInTier(id, tierId);
+    else {
+        pushHistory();
+        removeFromTiers([id]);
+        placeAllTiles();
+        autosave();
+    }
+    renderEditorTiers(id);
+}
+
 function renderEditorFamily(id: ItemId): void {
     const base = familyOf(id);
     const members = familyMembers(id);
@@ -164,7 +189,7 @@ async function useAddress(url: string): Promise<void> {
 }
 
 /** More from its wiki page. */
-async function loadWikiPictures(): Promise<void> {
+async function loadWikiPictures(asked = true): Promise<void> {
     const id = itemEditor.id;
     const item = ownItem(id);
     if (!id || !item?.w) return;
@@ -175,7 +200,7 @@ async function loadWikiPictures(): Promise<void> {
         const found = await wikiPicturesFor(item);
         if (itemEditor.id !== id) return;
         renderEditorPictures(id, found);
-        if (!found.length) toast('No other pictures on those pages');
+        if (!found.length && asked) toast('No other pictures on those pages');
     } catch {
         toast("Couldn't reach the wiki");
     } finally {
@@ -228,6 +253,10 @@ export function setupItemEditor(): void {
         if (e.key === 'Enter' && url) void useAddress(url);
     };
     byId('iedwbtn').onclick = () => void loadWikiPictures();
+    byId('iedtiers').onclick = (e) => {
+        const button = (e.target as HTMLElement).closest<HTMLElement>('[data-tid]');
+        if (button) moveShownItem(button.dataset.tid!);
+    };
     byId('iedwres').addEventListener('click', async (e) => {
         const card = (e.target as HTMLElement).closest<HTMLElement>('.vc[data-u]');
         const id = editing();

@@ -42,6 +42,10 @@ const BACKED_UP_SETTINGS = [
     'pt_view',
     'pt_stream',
     'pt_tips',
+    'pt_poolfull',
+    'pt_stylefull',
+    'pt_startfull',
+    'pt_addtab',
 ];
 
 /** Set in this tab just before the reload that ends a restore, so the page that comes back can say how it went. */

@@ -158,7 +158,11 @@ test('every field of a list, and every window opened on it', async ({ page, cont
     await page.click('#qrbtn');
     await expect(page.locator('#qr')).toHaveClass(/show/);
     await closeWindows(page);
-    await page.locator('#tsec .tctrl button[title^="Sort this tier"]:not([disabled])').first().click();
+    if (test.info().project.name === 'phone') {
+        // (no row buttons on a touch screen: it's in the tier's own window)
+        await page.locator('#tsec .trow:has(.pi + .pi + .pi) .tlbl').first().click();
+        await page.click('#edsort');
+    } else await page.locator('#tsec .tctrl button[title^="Sort this tier"]:not([disabled])').first().click();
     await expect(page.locator('#h2h')).toHaveClass(/show/);
     await closeWindows(page);
     await page.click('#filebtn');
@@ -178,7 +182,8 @@ test('every field of a list, and every window opened on it', async ({ page, cont
     await expect(page.locator('#stream')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#stream')).toBeHidden();
-    await page.click('#keysbtn');
+    // (a touch screen isn't offered the shortcuts window; it's opened here all the same, to read what it shows)
+    await page.locator('#keysbtn').evaluate((button: HTMLElement) => button.click());
     await closeWindows(page);
 
     await expectNothingInjected(page, probeRequests);
@@ -287,7 +292,10 @@ test('Combine rankings, the template gallery and a shared list, all with markup 
     const { baseURL, viewport } = testInfo.project.use;
     const friend = await browser.newContext({ baseURL, viewport });
     const friendProbes = await sealedOff(friend);
-    await friend.addInitScript(() => localStorage.setItem('pt_tips', '1'));
+    await friend.addInitScript(() => {
+        localStorage.setItem('pt_tips', '1');
+        localStorage.setItem('pt_poolfull', '1'); // Stats is behind the pool's ⋯ otherwise
+    });
     const visitor = await friend.newPage();
     await visitor.goto(link.replace(/^https?:\/\/[^/]+/, ''));
     await expect(visitor.locator('#sharebar')).toBeVisible();

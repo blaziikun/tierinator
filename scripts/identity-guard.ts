@@ -1,7 +1,7 @@
 // scripts/identity-guard.ts
 // ─────────────────────────────────────────────────────────────────────────────
 //  The identity guard: fails if any of my private words (names, old usernames,
-//  personal addresses: anything I keep apart from "sayel") shows up where it
+//  personal addresses: anything I keep apart from "gengii") shows up where it
 //  would become public: the repository's files and every earlier version of them,
 //  file names, names and emails on commits and tags, commit messages, branch and
 //  tag names, picture metadata, and the built site. The words never live in the

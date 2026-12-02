@@ -30,7 +30,7 @@ a Pokémon list can also be copied to [PokeRank](https://pokerank.sayel.dev), th
 ## Starting a list
 
 The **list menu** (the open list's name, top left, or <kbd>L</kbd>) is about which list: your lists, new ones, this one
-(rename, duplicate, stream mode, delete) and packs. **File** is about this list's files and the outside world: save,
+(rename, duplicate, one at a time, delete) and packs. **File** is about this list's files and the outside world: save,
 load, share, export, back up, and what's kept where (About & privacy).
 
 | Feature | What it does | Where |
@@ -52,7 +52,10 @@ load, share, export, back up, and what's kept where (About & privacy).
 | Duplicate | An exact copy of the open list. | List menu → **Duplicate** |
 | Duplicate, unranked | Same items, pictures and style, with everything back in the pool. | List menu → **Duplicate, unranked** |
 | Delete list | Removes the open list after asking. | List menu → **Delete list** |
-| Getting started tips | A short tips window, shown once after the start screen. | Automatic; ⌨ window → **show the welcome tips** |
+| Opens one at a time | A new list with things in it (a template, the Pokémon pack) opens on its first item, large, with the tiers beside it. **Show everything** goes to the whole board. Leaving without ranking anything turns this off; the box in One at a time's window turns it back on. | Automatic for new lists; More → **One at a time** |
+| Name above the tiers | The list's name sits over its tiers, as it will in the picture you share. Click it to rename. | Tier list |
+| First hint | One line above the pool says how to rank (drag, or click and press a number; hold and drag on a phone). It goes once something is ranked. | Automatic, first visit |
+| Tips | The longer list of what's where. | ⌨ window → **show the welcome tips** |
 
 ## Adding items
 
@@ -104,12 +107,14 @@ load, share, export, back up, and what's kept where (About & privacy).
 
 | Feature | What it does | Where |
 | --- | --- | --- |
-| Drag and drop | Drag a tile, or the whole selection, to a place in a tier or back to the pool. | Tier list |
+| Drag and drop | Drag a tile, or the whole selection, to a place in a tier or back to the pool. The picture itself travels with the pointer and settles where it lands. | Tier list |
 | Auto-scroll | Dragging near the top or bottom edge scrolls to faraway tiers. | While dragging |
 | Click to select | Click to select, Shift-click for a range, Ctrl/⌘-click to add from another area. | Tier list |
 | Box select | Drag on empty space to select every tile inside the box. | Tier list |
 | Select visible | Selects everything the pool shows now. | **Select visible** above the pool |
 | Send to a tier | Click a tier's label, or press its number, to move the selection there. | Tier label, or <kbd>1</kbd>–<kbd>9</kbd> |
+| Rank from a search | With a search in the pool, click a match and press a number: it's ranked and the next match is selected, so a whole search can be ranked with number keys alone. | Pool search, then <kbd>1</kbd>–<kbd>9</kbd> |
+| Move from the item window | An item's window shows which tier it's in and moves it with one press. | Right-click an item of your own |
 | Back to the pool | Sends the selection back unranked. | Selection bar → **To pool**, <kbd>0</kbd>, <kbd>Delete</kbd> |
 | Reset list | Sends everything ranked back to the pool, keeping tiers, pictures and tags. | **Reset list** above the pool |
 | Quick rank | Shows the pool's items one at a time, big, with a button per tier. | **Quick rank**, or <kbd>Q</kbd> |
@@ -128,8 +133,8 @@ load, share, export, back up, and what's kept where (About & privacy).
 | Who's in | Paste links, add .json or .zip list files, include your own list; name or remove each person. | Combine rankings |
 | Group list | Each item placed by its average position across everyone who ranked it, in the tiers most lists share. | A new list, "<title> (group)" |
 | Agreement | The most agreed and most disagreed items, how many ranked each, and who was closest to the group. | Results window after combining |
-| Stream mode | A clean full-screen view for ranking live on video: the tiers big and the next item shown large. | List menu → **Stream mode…**, or <kbd>V</kbd> |
-| Stream options | Theme, green or magenta background for chroma key, names on or off, pool order or shuffled, from scratch or unranked only. | Stream mode options |
+| One at a time | A clean full-screen view, the tiers big and the next item shown large: for ranking without the wall of pictures, and for ranking live on video. | More → **One at a time**, List menu → **One at a time…**, or <kbd>V</kbd> |
+| One at a time's options | Theme, green or magenta background for chroma key, names on or off, pool order or shuffled, from scratch or unranked only. | Stream mode options |
 | Stream controls | Number keys place the item, skip and back, undo, hide the hints for camera; drag or tap a tier too. | <kbd>1</kbd>–<kbd>9</kbd>, <kbd>→</kbd> <kbd>Space</kbd>, <kbd>←</kbd>, <kbd>U</kbd>, <kbd>H</kbd>, <kbd>Esc</kbd> |
 
 ## Tiers and charts
@@ -258,6 +263,7 @@ The **Studio** tab browses every picture each item could show. Pokémon lists ge
 | Restore default | Puts the built-in theme back after you've changed it. | ↺ on the theme card |
 | Undo edits | Returns the look to the selected theme. | Style → **Undo edits** |
 | Undo for Style | Every look change can be undone, and a slider drag counts once. | <kbd>Ctrl/⌘ Z</kbd> |
+| Two levels | Style opens on themes and colours. Every other dial is under **Everything else**, which stays open or shut as you left it. | Style |
 | Site name and logo | Your own name (also the page title), logo style, size and weight. | Style → Site name |
 | Colours | Background, panels, text, muted text, accent and highlight. | Style → Colours |
 | Row colours | A row background and how much of the tier colour tints it. | Style → Colours |
@@ -272,7 +278,7 @@ The **Studio** tab browses every picture each item could show. Pokémon lists ge
 | Resize the pool | Drag the edge to resize; double-click to reset. | Pool edge |
 | Hide the pool | Hides the pool, remembered for every list; choosing a place in the Pool menu brings it back. | **Pool ▾** → **Hidden**, or <kbd>P</kbd> |
 | Hide the top bar | Hides the bar, remembered for every list. | **Hide bar**, <kbd>H</kbd>; **Show bar** brings it back |
-| Top bar layout | Choose which groups show and in what order (Stream mode can be added), the bar's size, and scrolling or wrapping. | Style → Top bar |
+| Top bar layout | Choose which groups show and in what order (unticked ones are under **More ▾**), the bar's size, and scrolling or wrapping. | Style → Top bar |
 | List name as logo | With the site name hidden, the list menu shows the list's name in the logo style. | Style → Top bar |
 
 ## Saving, sharing and exporting
@@ -286,21 +292,22 @@ The **Studio** tab browses every picture each item could show. Pokémon lists ge
 | Save list | A .json file, or a .zip with pictures when the list has uploaded ones. | File → **Save list**, <kbd>Ctrl/⌘ S</kbd> |
 | Load | Opens a list, backup, pack, list zip, sprite pack or sprites zip. | File → **Load…**, <kbd>Ctrl/⌘ O</kbd> |
 | Same-name files | A list file named like one you have can replace it or be added as new. | On load |
-| Back up all lists | One file with every list, your pictures, gallery, installed and self-made packs, themes, palette, top bar layout, hidden views, Stream mode's options and default tiers: everything you'd need in another browser, or at another address. | File → **Back up all lists…** |
+| Back up all lists | One file with every list, your pictures, gallery, installed and self-made packs, themes, palette, top bar layout, hidden views, One at a time's options, what's shown under More and ⋯, and default tiers: everything you'd need in another browser, or at another address. | File → **Back up all lists…** |
 | Restore a backup | Adds a backup's lists beside yours; nothing is overwritten. Saved themes are added to yours; your other settings win. The page reloads with everything in use. | File → **Load…** |
 | Backup reminder | After two weeks with 15 or more ranked, at most once a week. | Bar at the bottom; **Remind me next week** |
 | List recovery | Rebuilds the list menu from saved lists if it goes missing. | Automatic |
 | Copy share link | Puts the whole list inside a link, and says what won't travel. | File → **Copy share link** |
-| Shared list preview | A link opens as a preview to keep or close. | **Keep a copy**, **Close** |
+| Shared list | A link opens as a list to look at: the tiers and nothing else. **Rank these yourself** makes it yours with everything back in the pool, **Keep a copy** keeps their ranking, **Close** forgets it. | **Rank these yourself**, **Keep a copy**, **Close** |
 | Held-back pictures | Pictures from unknown sites in a shared list wait until you ask. | **Show pictures from…** |
-| PNG | An ordinary picture to download, copy, or send to an app. | Export → **PNG**, **Copy**, **Share** |
-| SVG | Sharp at any size, in your fonts, with names on hover. | Export → **SVG** |
-| PDF | Tier labels drawn as pictures, with searchable names underneath. | Export → **PDF** |
-| CSV | Every item with its tier and position, for spreadsheets. | Export → **CSV** |
-| Export options | Labels, detail per picture, empty tiers and notes, remembered per list. | Export panel, or <kbd>E</kbd> |
-| Title in exports | The list's name as a heading above the tiers, in the theme's heading font. On to begin with. | Export → **Title at the top** |
-| Unranked items in exports | What the pool shows (its search and filters apply), in a section under the tiers headed "Not ranked". | Export → **Unranked items** |
-| Made with line | A small line in the bottom corner with the site's address, so people who see the picture can find it. On to begin with. | Export → **Made with tierinator.com** |
+| Share window | One window for getting a list out: the picture as it will be saved on the left (lists over 400 pictures draw it when asked), and Save picture, Copy picture, Copy link and the other files on the right. | **Share** in the top bar, File → **Share…**, <kbd>E</kbd> |
+| PNG | An ordinary picture to download, copy, or send to an app. The window says how many pixels it will be. | Share → **Save picture**, **Copy picture**, **Send to…** |
+| SVG | Sharp at any size, in your fonts, with names on hover. | Share → **SVG** |
+| PDF | Tier labels drawn as pictures, with searchable names underneath. | Share → **PDF** |
+| CSV | Every item with its tier and position, for spreadsheets. | Share → **CSV** |
+| Export options | Labels, detail per picture, empty tiers and notes, remembered per list. | Share window, or <kbd>E</kbd> |
+| Title in exports | The list's name as a heading above the tiers, in the theme's heading font. On to begin with. | Share → **Title at the top** |
+| Unranked items in exports | What the pool shows (its search and filters apply), in a section under the tiers headed "Not ranked". | Share → **Unranked items** |
+| Made with line | A small line in the bottom corner with the site's address, so people who see the picture can find it. On to begin with. | Share → **Made with tierinator.com** |
 | Tile shapes in exports | Pictures are drawn in the list's tile shape and fit, the same in PNG, SVG and PDF. | Exports |
 | Pixel art | Pixel sprites are scaled up with hard edges. | Exports |
 | Charts in exports | A chart's cells keep their grid, labels in a band across the top. | Exports |
@@ -325,7 +332,7 @@ The full list is under ⌨ in the top bar, or <kbd>?</kbd>.
 | Undo, redo | Steps back and forward. | <kbd>Ctrl/⌘ Z</kbd>, <kbd>Ctrl/⌘ Shift Z</kbd>, <kbd>Ctrl/⌘ Y</kbd> |
 | Save, load | File shortcuts. | <kbd>Ctrl/⌘ S</kbd>, <kbd>Ctrl/⌘ O</kbd> |
 | Escape | Closes, clears the selection, or brings the top bar back. | <kbd>Esc</kbd> |
-| Stream mode | Opens stream mode. | <kbd>V</kbd> |
+| One at a time | Opens it. | <kbd>V</kbd> |
 | Quick rank keys | Tier by number, skip, back, stop. | <kbd>1</kbd>–<kbd>9</kbd>, <kbd>→</kbd> or <kbd>S</kbd>, <kbd>←</kbd>, <kbd>Esc</kbd> |
 | Head to head keys | Left better, right better, equal, stop. | <kbd>←</kbd> <kbd>→</kbd> <kbd>=</kbd> <kbd>Esc</kbd> |
 | Step through | Previous or next in the picker, studio and item editor. | <kbd>←</kbd> <kbd>→</kbd> |
@@ -336,12 +343,13 @@ The full list is under ⌨ in the top bar, or <kbd>?</kbd>.
 | Feature | What it does | Where |
 | --- | --- | --- |
 | Pool under the tiers | New lists on narrow screens put the pool below, not beside. | Automatic, 720 px and under |
-| Tap to rank | Tap items to select them, then tap a tier label. | Tier list |
+| Tap to rank | Tap items to select them, then tap a tier: the selection bar says so and has a button for every tier, so nothing needs scrolling to. | Tier list, selection bar |
+| Hold to drag | Hold a picture for a moment and it lifts; drag it into a tier. | Tier list |
 | Scroll, don't drag | A finger moving over tiles scrolls the page instead of dragging. | Tier list |
-| Long-press | Opens an item's picture picker or editor. | Any tile |
-| Share to apps | Sends the PNG straight to another app where the phone allows. | Export → **Share** |
+| Edit an item | Tap it, then **Edit** in the selection bar, for its picture, tags and note. | Selection bar |
+| Share to apps | Sends the PNG straight to another app where the phone allows. | Share → **Send to…** |
 | Narrow layouts | Tier labels, chart cells, windows, studio, stats and templates fit small screens. | Automatic |
-| Top bar fit | The bar scrolls sideways or wraps onto two rows. | Style → Top bar → Too wide? |
+| Top bar fit | The bar keeps Lists, Tiers/Studio, Share and More; the rest is under More. Nothing about keys or hover is offered on a touch screen. | Automatic |
 | Finger-sized controls | On a phone, the buttons in the bars, menus, windows and Style are at least 44 px tall, the pool's tools sit in one row that scrolls sideways, and the selection bar sits at the bottom, under the thumb. | Automatic, touch screens 720 px and under |
 | Home screen icon | A proper icon when added to the home screen, and in the browser tab. | Browser's add to home screen |
 
@@ -382,7 +390,7 @@ The full list is under ⌨ in the top bar, or <kbd>?</kbd>.
 | Links stay private | A share link's list sits after the "#", which never reaches the site. | Copy share link |
 | Checked pictures | A picture's type is read from its bytes, SVGs are redrawn as plain pictures, and oversized files are refused. | Every picture |
 | Checked files | Lists, backups, packs, CSVs and links are read field by field, with limits. | Every file |
-| Spreadsheet guard | CSV cells that start like formulas are written so spreadsheets don't run them. | Export → CSV |
+| Spreadsheet guard | CSV cells that start like formulas are written so spreadsheets don't run them. | Share → CSV |
 
 ## Limits
 

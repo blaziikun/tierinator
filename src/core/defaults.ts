@@ -127,7 +127,7 @@ export const BUILT_IN_THEME: Omit<Theme, 'preset' | 'name'> = {
     rowBg: '',
     tint: 0.06,
     lblColor: '',
-    lblFs: 7,
+    lblFs: 11,
     lblGap: 0,
     tagDots: true,
 };

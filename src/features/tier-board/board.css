@@ -52,7 +52,18 @@ body.lbl-both .pnum {
 }
 
 #pgrid:empty[data-empty="new"]::before {
-    content: "Nothing here yet. Use Add items to upload pictures, type a list, search the web or pull in a whole wiki category (Bakugan, Ben 10, Beyblade…). You can also drop or paste images anywhere on the page.";
+    content: "Nothing here yet. Add items finds pictures for films, games, music, books and anything on Wikipedia, or takes your own: upload, paste, or type a list of names.";
+    color: var(--muted);
+    font-size: 0.923rem;
+    padding: 18px 8px;
+    line-height: 1.6;
+}
+
+/* a search or filter that leaves nothing: say so, a blank panel reads as broken */
+#pgrid[data-nomatch]::before {
+    content: attr(data-nomatch);
+    display: block;
+    width: 100%;
     color: var(--muted);
     font-size: 0.923rem;
     padding: 18px 8px;
@@ -484,5 +495,132 @@ body:has(#selbar.show) #pgrid {
     body:has(#selbar.show) #pgrid {
         scroll-padding-top: 0;
         scroll-padding-bottom: 72px;
+    }
+}
+
+/* ── the pool's bar: search, Add items and Quick rank; ⋯ shows the rest ── */
+#pfilt:not(.full) .pmore {
+    display: none !important;
+}
+
+#pcounts {
+    margin-left: auto;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+}
+
+#pcounts #pcount {
+    margin-left: 0;
+}
+
+#phint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 12px 0;
+    padding: 8px 8px 8px 12px;
+    border: 1px dashed var(--border2);
+    border-radius: var(--r-ctl);
+    font-size: 0.923rem;
+    line-height: 1.45;
+}
+
+#phint.hid {
+    display: none;
+}
+
+#phinttext {
+    flex: 1;
+}
+
+#phintx {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    min-width: 28px;
+}
+
+/* a new list's first tier says what it's for */
+body.none-ranked .trow:first-of-type .tcont:empty::after {
+    content: "Drop pictures here";
+    align-self: center;
+    padding-left: 14px;
+    color: var(--muted);
+    font-size: 0.923rem;
+    opacity: 0.7;
+}
+
+/* a tier's own buttons show on the row you're on, not on every row at once */
+@media (hover: hover) {
+    .tctrl {
+        opacity: 0;
+        transition: opacity 0.12s;
+    }
+
+    .trow:hover .tctrl,
+    .trow:focus-within .tctrl {
+        opacity: 1;
+    }
+}
+
+/* ── the selection bar on touch screens: say what to do, and offer every tier in one tap ── */
+#seltiers {
+    display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .tctrl {
+        display: none;
+    }
+
+    #selbar {
+        flex-wrap: wrap;
+        max-width: calc(100vw - 16px);
+        width: max-content;
+    }
+
+    #selbar .hint {
+        display: block !important;
+        order: 8;
+        flex-basis: 100%;
+        margin: 2px 0 0;
+    }
+
+    #seltiers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        width: 100%;
+        order: 9;
+        padding: 2px 0 4px;
+    }
+
+    #seltiers button {
+        min-width: 44px;
+        min-height: 40px;
+        border: 0;
+        font-family: var(--font-head);
+        font-weight: var(--w-label);
+        max-width: 96px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+#tip img[hidden] {
+    display: none;
+}
+
+/* a label close to the page's own colour (a black one on a dark page) still shows where it ends */
+.tlbl {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 13%, transparent);
+}
+
+/* on a wide screen the pool beside the tiers gets room for more than three across */
+@media (min-width: 1700px) {
+    #main.sb #psec {
+        width: min(var(--poolw, clamp(320px, 24vw, 560px)), 46vw);
     }
 }

@@ -4,8 +4,11 @@ import { readFileSync } from 'node:fs';
 import type { Download, Page } from '@playwright/test';
 import { expect, openPokemonList, openSite, rankItems, SPRITE_HOSTS, SPRITE_PNG, test } from './fixtures';
 
-const tierItems = (page: Page) => page.evaluate(() => window.__app.state.state.tiers.map((tier: { items: number[] }) => tier.items));
-const listNames = (page: Page) => page.evaluate(() => window.__app.state.session.lists.map((list: { name: string }) => list.name));
+// (a restore that brings settings reloads the page: a look that lands mid-reload just looks again)
+const tierItems = (page: Page) =>
+    page.evaluate(() => window.__app.state.state.tiers.map((tier: { items: number[] }) => tier.items)).catch(() => null);
+const listNames = (page: Page) =>
+    page.evaluate(() => window.__app.state.session.lists.map((list: { name: string }) => list.name)).catch(() => null);
 const contents = async (download: Download) => readFileSync((await download.path())!);
 
 async function fromFileMenu(page: Page, button: string): Promise<Download> {

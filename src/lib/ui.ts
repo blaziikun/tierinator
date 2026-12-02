@@ -185,7 +185,9 @@ export function onPopoversClose(hook: () => void): void {
 
 /** Opens a pop-up under `anchor`, kept inside the window. */
 export function placePopover(popover: HTMLElement, anchor: Element): void {
-    const box = anchor.getBoundingClientRect();
+    // a control under More ▾ is hidden once that menu closes: its own menu then hangs from More
+    const shown = anchor.getClientRects().length ? anchor : (document.getElementById('morebtn') ?? anchor);
+    const box = shown.getBoundingClientRect();
     popover.classList.add('open');
     const width = popover.offsetWidth;
     const height = popover.offsetHeight;
@@ -233,7 +235,12 @@ export function setupUi(): void {
         progress.cancelled = true;
         updateProgress('Cancelling…');
     };
-    byId('ov').onclick = closePopovers;
+    byId('ov').onclick = (e) => {
+        closePopovers();
+        // adding tiers one after another: the click that closes the last one's editor still adds the next
+        const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('#addtbtn, [data-at]');
+        under?.click();
+    };
     const toastElement = byId('toast');
     toastElement.addEventListener('pointerenter', () => holdToast(true));
     toastElement.addEventListener('pointerleave', () => holdToast(toastElement.contains(document.activeElement)));

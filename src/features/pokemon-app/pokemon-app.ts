@@ -15,6 +15,7 @@ import { currentListMeta, onListOpen, session, state } from '../../core/state';
 import { byId } from '../../lib/dom';
 import { ask, closePopovers, toast } from '../../lib/ui';
 import { createList } from '../lists/lists';
+import { rankOneAtATimeFirst } from '../stream/first';
 
 /** Longest move link: well past a big Pokémon list (about 25 KB), well short of what browsers take in an address. */
 const MAX_MOVE_LINK = 1_500_000;
@@ -76,7 +77,7 @@ function syncMoveButton(): void {
 export function setupPokemonApp(): void {
     byId('lnewpk').onclick = () => {
         closePopovers();
-        void newPokemonList();
+        void newPokemonList().then(rankOneAtATimeFirst);
     };
     byId('lmove').onclick = () => void moveOpenList();
     onListOpen(syncMoveButton);
