@@ -37,7 +37,9 @@ describe('the address', () => {
         const locations = [...sitemap([]).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!);
         expect(locations.length).toBeGreaterThan(2);
         for (const location of locations) expect(location.startsWith(`${NEW}/`)).toBe(true);
-        expect(robots()).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${NEW}/sitemap.xml\n`);
+        expect(robots()).toContain(`Sitemap: ${NEW}/sitemap.xml\n`);
+        expect(robots()).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=no');
+        expect(robots()).toMatch(/User-agent: GPTBot\n[\s\S]*Disallow: \/\n/);
     });
 
     it('the old one is named nowhere the site is built from', () => {

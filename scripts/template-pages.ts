@@ -175,8 +175,49 @@ ${paths.map((path) => html`    <url><loc>${SITE + path}</loc></url>\n`)}</urlset
 `.value;
 }
 
-/** Every crawler welcome, pointed at the sitemap on the site's one real address. */
-export const robots = (): string => `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
+/** The crawlers that collect for training AI models: kept out of the whole site. */
+const TRAINING_CRAWLERS = [
+    'GPTBot',
+    'ClaudeBot',
+    'anthropic-ai',
+    'CCBot',
+    'Google-Extended',
+    'Applebot-Extended',
+    'Bytespider',
+    'meta-externalagent',
+    'FacebookBot',
+    'Amazonbot',
+    'cohere-training-data-crawler',
+    'AI2Bot',
+    'Diffbot',
+    'PanguBot',
+    'Timpibot',
+    'ImagesiftBot',
+    'omgili',
+    'omgilibot',
+    'img2dataset',
+];
+
+/**
+ * Search engines welcome, and an AI reading a page because someone asked it about it; training AI models on anything
+ * here is not (contentsignals.org), and the training crawlers are named and kept out. Pointed at the sitemap on the
+ * site's one real address.
+ */
+export const robots = (): string =>
+    [
+        '# What may be done with this site (contentsignals.org): search engines may index it; an AI may read a page when',
+        '# someone asks it about it; nothing here may be used to train or fine-tune AI models. The crawlers that collect for',
+        '# training are named below and kept out altogether.',
+        'User-agent: *',
+        'Content-Signal: search=yes, ai-input=yes, ai-train=no',
+        'Allow: /',
+        '',
+        ...TRAINING_CRAWLERS.map((crawler) => `User-agent: ${crawler}`),
+        'Disallow: /',
+        '',
+        `Sitemap: ${SITE}/sitemap.xml`,
+        '',
+    ].join('\n');
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  ALL OF THEM
