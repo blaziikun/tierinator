@@ -53,7 +53,6 @@ load, share, export, back up, and what's kept where (About & privacy).
 | Duplicate, unranked | Same items, pictures and style, with everything back in the pool. | List menu → **Duplicate, unranked** |
 | Delete list | Removes the open list after asking. | List menu → **Delete list** |
 | Opens one at a time | A new list with things in it (a template, the Pokémon pack) opens on its first item, large, with the tiers beside it. **Show everything** goes to the whole board. Leaving without ranking anything turns this off; the box in One at a time's window turns it back on. | Automatic for new lists; More → **One at a time** |
-| Name above the tiers | The list's name sits over its tiers, as it will in the picture you share. Click it to rename. | Tier list |
 | First hint | One line above the pool says how to rank (drag, or click and press a number; hold and drag on a phone). It goes once something is ranked. | Automatic, first visit |
 | Tips | The longer list of what's where. | ⌨ window → **show the welcome tips** |
 

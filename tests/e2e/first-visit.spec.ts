@@ -3,7 +3,7 @@
 //  The site as a visitor gets it, with nothing stored (every other test starts
 //  with all the controls ticked into view, see fixtures.ts): the short bars and
 //  what's behind More and ⋯, the hint, ranking from a search, the tier editor's
-//  Cancel, the title above the tiers, the Share window, a shared list opened as
+//  Cancel, the Share window, a shared list opened as
 //  a view, a new list opening one thing at a time, and Back closing a window.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -117,15 +117,14 @@ test('Add tier, then Cancel: the tier is gone again', async ({ page, errors }) =
     expect(errors).toEqual([]);
 });
 
-test('the list’s name sits above its tiers, and clicking it renames the list', async ({ page, errors }) => {
+test('the list’s name is on its button in the top bar and nowhere over the tiers; a list of your own starts with names on', async ({
+    page,
+    errors,
+}) => {
     await ownList(page);
-    await press(page, '#btitlebtn');
-    await page.fill('#btitlein', 'Best snacks');
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#btitlebtn')).toHaveText('Best snacks');
-    await expect(page).toHaveTitle(/Best snacks/);
-    expect(await page.evaluate(() => window.__app.state.currentListMeta()?.name)).toBe('Best snacks');
-    // names start on for a list of your own, in the picture you share too
+    await expect(page.locator('#listbtn')).toContainText('My tier list');
+    await expect(page.locator('#tsec h1')).toHaveCount(0);
+    await expect(page).toHaveTitle(/My tier list/);
     expect(await page.evaluate(() => [window.__app.state.state.labelMode, window.__app.state.state.exportOptions.labelMode])).toEqual([
         'name',
         'name',

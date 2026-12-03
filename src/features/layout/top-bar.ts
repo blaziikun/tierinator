@@ -124,8 +124,8 @@ export function applyTopBar(): void {
 }
 
 /**
- * The list's name: the title above the tiers, and the browser tab. The list menu's button says "Lists";
- * with the site's name unticked it shows the list's name in the logo style instead, as it always did.
+ * The list menu's button carries the list's name, and so does the browser tab; with the site's name unticked the
+ * button shows it in the logo style instead. Nothing else on the page says it: hide the bar and only the tiers are left.
  */
 export function renderListButton(): void {
     const meta = currentListMeta();
@@ -135,11 +135,12 @@ export function renderListButton(): void {
     const name = meta ? meta.name : 'Tier list';
     // the browser tab says which list this is; the site's name only when no list is open
     document.title = meta?.name || app.name;
-    byId('btitlebtn').textContent = name;
     const badge = meta?.kind === 'pokemon' && html` <span class="kbadge">Pokémon</span>`;
     setHtml(
         button,
-        asLogo ? html`<span class="logo ${state.theme.logo}">${logoParts(name)}</span>${badge}<span class="caret">▾</span>` : html`Lists ▾`,
+        asLogo
+            ? html`<span class="logo ${state.theme.logo}">${logoParts(name)}</span>${badge}<span class="caret">▾</span>`
+            : html`<span class="lname">${name}</span>${badge} ▾`,
     );
 }
 
