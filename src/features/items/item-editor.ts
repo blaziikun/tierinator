@@ -53,8 +53,8 @@ export function openItemEditor(id: ItemId | null): void {
     renderEditorFamily(id);
     renderEditorTiers(id);
     byId('ied').classList.add('show');
-    // items from a wiki with no other pictures: look on the wiki straight away
-    if (item?.w && !item.pk && !choiceCount) void loadWikiPictures(false);
+    // items from a wiki with no other pictures (a pack's included): look on the wiki straight away
+    if (item?.w && !choiceCount) void loadWikiPictures(false);
 }
 
 export function closeItemEditor(): void {

@@ -103,6 +103,7 @@ export function readGenericPack(raw: unknown): GenericPack | null {
                 .filter((entry): entry is [string, string] => isHexColor(entry[1]))
                 .slice(0, 500),
         );
+    if (raw.variants === 'combined') pack.variants = 'combined';
     return pack;
 }
 

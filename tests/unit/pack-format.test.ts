@@ -35,6 +35,7 @@ describe('real packs', () => {
             facets: { Series: ['First', 'Second'], Colour: ['Red', 'Blue'] },
             dots: 'Colour',
             colors: { Red: '#e8432f', Blue: '#2f8fe8' },
+            variants: 'combined',
             items: [
                 [
                     'Boltz',
@@ -131,6 +132,12 @@ describe('crafted packs', () => {
             },
         })!;
         expect(read.defaults).toEqual({ 4: { img: 'data:image/png;base64,AAAA' }, 7: { path: 'other/official-artwork/7.png' } });
+    });
+
+    it('starts families combined only when it says exactly that', () => {
+        expect(readGenericPack(pack({ variants: 'combined' }))?.variants).toBe('combined');
+        expect(readGenericPack(pack({ variants: 'separate' }))?.variants).toBeUndefined();
+        expect(readGenericPack(pack({ variants: true }))?.variants).toBeUndefined();
     });
 });
 

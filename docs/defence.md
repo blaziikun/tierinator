@@ -546,6 +546,9 @@ lead picture (logos and posters aren't free, so they come out as text tiles).
 ```
 a pack file (format 2, any franchise)        GenericPack: id, name, items: PackRow[], base?, thumb?, facets?, colors?
   PackRow = [name, tags, pictures: [group, source, label?][], wikiTitle?, variantOfRow?]
+  variants?: 'combined'   a new list starts with each family as one entry
+  A row with no pictures and a wikiTitle, in a pack whose source.api is English Wikipedia's, gets the page's
+  free lead picture and credit when a list is made (templates/wiki-pictures.ts), so a pack can be names only.
   picture source = https address | data:image/… under 2 MB | file name ─▶ base + name + thumb (base must be https)
 
 the Pokémon pack: public/packs/pokemon.json, 363 KB (about 72 KB gzipped), no artwork

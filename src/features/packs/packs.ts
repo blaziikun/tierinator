@@ -18,13 +18,15 @@ import { readGenericPack, readPokemonPack } from '../../core/pack-format';
 import { saveNow } from '../../core/persist';
 import { addListMeta, currentListMeta, saveListIndex, spriteBlobs, state } from '../../core/state';
 import { dbRequest, readAll, storage } from '../../core/storage';
-import type { GenericPack, ItemId, OwnItem, PackPicture, PackRow, Pick, PokemonPack } from '../../core/types';
+import type { GenericPack, ItemId, OwnItem, PackPicture, PackRow, Pick, PictureCredit, PokemonPack } from '../../core/types';
 import { byId, downloadBlob, nextTick, todayIso } from '../../lib/dom';
 import { blobToDataUrl } from '../../lib/images';
 import { ask, askText, closePopovers, hideProgress, progress, showProgress, toast, updateProgress } from '../../lib/ui';
 import { installPokemonPack, pokedex } from '../../pokemon/data';
+import { findPictureCredits } from '../credits/wiki-credits';
 import { sourceLabel, useTextTile } from '../items/items';
 import { openList, renderListMenu } from '../lists/lists';
+import { findFreePictures, type LeadPicture, WIKIPEDIA_API } from '../templates/wiki-pictures';
 
 /** Installed packs other than Pokémon, by id. */
 export const genericPacks = new Map<string, GenericPack>();
@@ -117,10 +119,43 @@ export function packRowFor(item: { pk?: string }): { pack: GenericPack; row: Pac
 //  A LIST FROM A PACK
 // ═════════════════════════════════════════════════════════════════════════════
 
+/**
+ * A row can name a Wikipedia page instead of carrying pictures: its free lead picture is found
+ * when a list is made from the pack, with who made it, the way a template's items get theirs.
+ * The pack itself stays a list of names. Cancel leaves the rest as text tiles.
+ */
+async function findLeadPictures(pack: GenericPack): Promise<{ pictures: Map<string, LeadPicture>; credits: Map<string, PictureCredit> }> {
+    const found = { pictures: new Map<string, LeadPicture>(), credits: new Map<string, PictureCredit>() };
+    if (pack.source?.api !== WIKIPEDIA_API) return found;
+    const titles = pack.items.flatMap(([, , pictures, wikiTitle]) => (!pictures.length && wikiTitle ? [wikiTitle] : []));
+    if (!titles.length) return found;
+    showProgress('Finding pictures on Wikipedia…', true);
+    updateProgress(`0 / ${titles.length}`, 0);
+    ({ pictures: found.pictures } = await findFreePictures(
+        titles,
+        (lookedUp) => updateProgress(`${lookedUp} / ${titles.length}`, (lookedUp / titles.length) * 100),
+        () => progress.cancelled,
+    ));
+    const files = [...found.pictures.values()].flatMap((picture) => picture.file ?? []);
+    if (files.length && !progress.cancelled) {
+        showProgress('Finding who made the pictures…', true);
+        updateProgress(`0 / ${files.length}`, 0);
+        found.credits = await findPictureCredits(
+            WIKIPEDIA_API,
+            files,
+            () => progress.cancelled,
+            (lookedUp) => updateProgress(`${lookedUp} / ${files.length}`, (lookedUp / files.length) * 100),
+        );
+    }
+    hideProgress();
+    return found;
+}
+
 /** A new list with every item of a pack (pictures download as the list opens). */
 export async function createListFromPack(packId: string): Promise<void> {
     const pack = genericPacks.get(packId);
     if (!pack) return;
+    const lead = await findLeadPictures(pack);
     saveNow();
     const list = addListMeta(pack.name + ' tier list', 'custom');
     list.pack = packId;
@@ -132,15 +167,22 @@ export async function createListFromPack(packId: string): Promise<void> {
     pack.items.forEach(([name, rowTags, pictures, wikiTitle, variantOf], index) => {
         const id = OWN_ITEM_ID_START + index;
         if (variantOf != null) families[id] = OWN_ITEM_ID_START + variantOf;
+        const found = !pictures[0] && wikiTitle ? lead.pictures.get(wikiTitle) : undefined;
+        const credit = found?.file ? lead.credits.get(found.file) : undefined;
         items.push({
             id,
             name,
             pk: packId + ':' + index,
             ...(wikiTitle && pack.source?.api ? { w: { a: pack.source.api, t: wikiTitle } } : {}),
+            ...(credit ? { credit } : {}),
         });
         if (rowTags.length) tags[id] = rowTags;
         if (pictures[0]) picks[id] = { path: packImageUrl(pack, pictures[0][1]), ck: 1 };
+        else if (found) picks[id] = { path: found.address, ck: 1 };
     });
+    // a pack that says so starts with each family as one entry; Variants ▾ splits them
+    const combined: Record<string, true> =
+        pack.variants === 'combined' ? Object.fromEntries([...new Set(Object.values(families))].map((base) => [base, true])) : {};
     try {
         // the stored list format (core/snapshot.ts)
         const stored = {
@@ -152,7 +194,7 @@ export async function createListFromPack(packId: string): Promise<void> {
             tags,
             picks,
             fam: families,
-            famM: {},
+            famM: combined,
         };
         local.set('ptl_' + list.id, JSON.stringify(stored));
     } catch {
@@ -161,8 +203,9 @@ export async function createListFromPack(packId: string): Promise<void> {
     closePopovers();
     await openList(list.id);
     for (const item of state.ownItems) if (!state.picks[item.id]) await useTextTile(item.id);
+    const entries = items.length - (pack.variants === 'combined' ? Object.keys(families).length : 0);
     toast(
-        `New ${pack.name} list with ${items.length} ${pack.noun || 'items'}. Pictures download in the background; right-click any of them to choose another picture`,
+        `New ${pack.name} list with ${entries} ${pack.noun || 'items'}. Pictures download in the background; right-click any of them to choose another picture`,
         6000,
     );
 }

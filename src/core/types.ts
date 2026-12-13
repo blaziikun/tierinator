@@ -347,5 +347,7 @@ export interface GenericPack {
     /** Which facet colours the dots on tiles. */
     dots?: string;
     colors?: Record<string, string>;
+    /** 'combined': a new list shows each family as one entry (its variants' pictures among its own). */
+    variants?: 'combined';
     items: PackRow[];
 }

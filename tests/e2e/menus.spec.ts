@@ -81,6 +81,57 @@ test('a Pokémon list shows its pack in the list menu, with its own exports and 
     expect(errors).toEqual([]);
 });
 
+test('a pack that names Wikipedia pages: each gets its page’s picture and credit, and families start combined', async ({
+    page,
+    errors,
+}) => {
+    await listWithItems(page, ['Lighthouse']);
+    // no pictures in the file: the rows name pages, and the tiger's subspecies are its variants
+    const pack = {
+        type: 'tierpack',
+        format: 2,
+        id: 'beasts',
+        name: 'Beasts',
+        noun: 'beasts',
+        source: { name: 'Wikipedia', url: 'https://en.wikipedia.org', api: 'https://en.wikipedia.org/w/api.php' },
+        facets: { Class: ['Mammal', 'Bird'] },
+        dots: 'Class',
+        variants: 'combined',
+        items: [
+            ['Tiger', ['Mammal'], [], 'Tiger'],
+            ['Bengal tiger', ['Mammal'], [], 'Bengal tiger', 0],
+            ['Siberian tiger', ['Mammal'], [], 'Siberian tiger', 0],
+            ['Snowy owl', ['Bird'], [], 'Snowy owl'],
+        ],
+    };
+    await press(page.locator('#filebtn'));
+    const chooser = page.waitForEvent('filechooser');
+    await press(page.locator('#loadbtn'));
+    await (await chooser).setFiles({ name: 'beasts-pack.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pack)) });
+    await expect(page.locator('#cmsg')).toHaveText('Start a new Beasts tier list now?');
+    await page.click('#cok');
+    await expect(page.locator('#toast')).toContainText('New Beasts list with 2 beasts');
+
+    const items = await page.evaluate(() => {
+        const { state } = window.__app.state;
+        return state.ownItems.map((item: { id: number; name: string; credit?: unknown; w?: { t: string } }) => ({
+            name: item.name,
+            picture: state.picks[item.id]?.path ?? '',
+            credited: !!item.credit,
+            page: item.w?.t,
+        }));
+    });
+    for (const item of items) {
+        expect(item.picture).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
+        expect(item.credited).toBe(true);
+        expect(item.page).toBe(item.name);
+    }
+    // one tiger in the pool, not three; its subspecies are still there to split out
+    await expect(page.locator('#pgrid .pi')).toHaveCount(2);
+    expect(await page.evaluate(() => Object.keys(window.__app.state.state.combinedFamilies).length)).toBe(1);
+    expect(errors).toEqual([]);
+});
+
 test('a pack file opens with File → Load… and then shows under Packs', async ({ page, errors }) => {
     await listWithItems(page, ['Lighthouse']);
     const pack = {
