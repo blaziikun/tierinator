@@ -173,8 +173,8 @@ importers:
         specifier: 4.2.1
         version: 4.2.1
       tier-engine:
-        specifier: github:blaziikun/tier-engine#v1.1.0
-        version: https://codeload.github.com/blaziikun/tier-engine/tar.gz/92365ccbe92a801389e57c28f277d04b01d74b60(vite@8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: github:blaziikun/tier-engine#v1.0.0
+        version: https://codeload.github.com/blaziikun/tier-engine/tar.gz/29121c190cf7ed8ddbaf85e927b95b9e1a155353(vite@8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.0
@@ -1387,9 +1387,9 @@ packages:
   text-segmentation@1.0.3:
     resolution: {integrity: sha512-iOiPUo/BGnZ6+54OsWxZidGCsdU8YbE4PSpdPinp7DeMtUJNJBoJ/ouUSTJjHkh1KntHaltHl/gDs2FC4i5+Nw==}
 
-  tier-engine@https://codeload.github.com/blaziikun/tier-engine/tar.gz/92365ccbe92a801389e57c28f277d04b01d74b60:
-    resolution: {gitHosted: true, integrity: sha512-OFCCjaZ5mjYVayOMqeEIxa6rlC9qe9q9Wkvu9d8gHrQW9+U0tpVcmGo8vvykNJqhL1HJwRFVxrzEcfIph5OmUQ==, tarball: https://codeload.github.com/blaziikun/tier-engine/tar.gz/92365ccbe92a801389e57c28f277d04b01d74b60}
-    version: 1.1.0
+  tier-engine@https://codeload.github.com/blaziikun/tier-engine/tar.gz/29121c190cf7ed8ddbaf85e927b95b9e1a155353:
+    resolution: {gitHosted: true, integrity: sha512-5K/0Y1gycrOUmhDszaCFCQAizlpuB2vLT7oD5pU7n4Y2mLdUZEEIniCkA7VRQBwJGnk20sGAmx8ZEqMuxWuSgg==, tarball: https://codeload.github.com/blaziikun/tier-engine/tar.gz/29121c190cf7ed8ddbaf85e927b95b9e1a155353}
+    version: 1.0.0
     engines: {node: '>=22.12'}
     peerDependencies:
       vite: ^8.3.0
@@ -2497,7 +2497,7 @@ snapshots:
       utrie: 1.0.2
     optional: true
 
-  tier-engine@https://codeload.github.com/blaziikun/tier-engine/tar.gz/92365ccbe92a801389e57c28f277d04b01d74b60(vite@8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  tier-engine@https://codeload.github.com/blaziikun/tier-engine/tar.gz/29121c190cf7ed8ddbaf85e927b95b9e1a155353(vite@8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       vite: 8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
