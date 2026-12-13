@@ -22,8 +22,11 @@ export interface LeadPicture {
     file?: string;
 }
 
-/** One batch's question: lead pictures 256 px wide and their file names, only freely licensed ones (pilicense=free). */
-const pictureQuery = (titles: readonly string[]): string =>
+/**
+ * One batch's question: lead pictures 256 px wide and their file names, only freely licensed ones (pilicense=free),
+ * and, when asked for, each page's Wikidata item (a pack of animals finds each on iNaturalist by it).
+ */
+const pictureQuery = (titles: readonly string[], withItems: boolean): string =>
     WIKIPEDIA_API +
     '?' +
     new URLSearchParams({
@@ -31,7 +34,8 @@ const pictureQuery = (titles: readonly string[]): string =>
         format: 'json',
         origin: '*',
         redirects: '1',
-        prop: 'pageimages',
+        prop: withItems ? 'pageimages|pageprops' : 'pageimages',
+        ...(withItems ? { ppprop: 'wikibase_item' } : {}),
         piprop: 'thumbnail|name',
         pithumbsize: '256',
         pilicense: 'free',
@@ -43,60 +47,83 @@ const pictureQuery = (titles: readonly string[]): string =>
  * so the spelling fixes ("normalized") and redirects it reports are followed back.
  */
 export function picturesFromAnswer(answer: unknown, titles: readonly string[]): Map<string, LeadPicture> {
+    return perAskedTitle(answer, titles, (page) => {
+        const address = asText(dig(page, 'thumbnail', 'source'));
+        const file = asText(page.pageimage);
+        return isWikimediaPicture(address) ? { address, ...(file ? { file } : {}) } : undefined;
+    });
+}
+
+/** Each asked title → its page's Wikidata item ("Q19939"), where Wikipedia gives one. */
+export function wikidataItemsFromAnswer(answer: unknown, titles: readonly string[]): Map<string, string> {
+    return perAskedTitle(answer, titles, (page) => {
+        const item = asText(dig(page, 'pageprops', 'wikibase_item'));
+        return /^Q\d{1,12}$/.test(item) ? item : undefined;
+    });
+}
+
+/** Reads something from each page of an answer, then hands it back under the title that was asked for. */
+function perAskedTitle<T>(
+    answer: unknown,
+    titles: readonly string[],
+    read: (page: Record<string, unknown>) => T | undefined,
+): Map<string, T> {
     const renamed = new Map<string, string>();
     for (const list of ['normalized', 'redirects'])
         for (const step of asArray(dig(answer, 'query', list)).filter(isRecord))
             if (typeof step.from === 'string' && typeof step.to === 'string') renamed.set(step.from, step.to);
     const rawPages = dig(answer, 'query', 'pages');
     const pages = (Array.isArray(rawPages) ? rawPages : isRecord(rawPages) ? Object.values(rawPages) : []).filter(isRecord);
-    const pictureOfPage = new Map<string, LeadPicture>();
+    const ofPage = new Map<string, T>();
     for (const page of pages) {
-        const address = asText(dig(page, 'thumbnail', 'source'));
-        const file = asText(page.pageimage);
-        if (typeof page.title === 'string' && isWikimediaPicture(address))
-            pictureOfPage.set(page.title, { address, ...(file ? { file } : {}) });
+        const value = read(page);
+        if (typeof page.title === 'string' && value !== undefined) ofPage.set(page.title, value);
     }
-    const pictures = new Map<string, LeadPicture>();
+    const found = new Map<string, T>();
     for (const title of titles) {
         let current = title;
         // a redirect can point at another redirect; a loop stops after a few steps
         for (let step = 0; step < 4 && renamed.has(current); step++) current = renamed.get(current)!;
-        const picture = pictureOfPage.get(current);
-        if (picture) pictures.set(title, picture);
+        const value = ofPage.get(current);
+        if (value !== undefined) found.set(title, value);
     }
-    return pictures;
+    return found;
 }
 
 /** One batch, asked again once after a pause if Wikipedia is busy or the connection drops. */
-async function askBatch(titles: readonly string[]): Promise<unknown> {
+async function askBatch(titles: readonly string[], withItems: boolean): Promise<unknown> {
     try {
-        return await getJSON(pictureQuery(titles), {}, TIMEOUT_MS);
+        return await getJSON(pictureQuery(titles, withItems), {}, TIMEOUT_MS);
     } catch {
         await sleep(2000);
-        return getJSON(pictureQuery(titles), {}, TIMEOUT_MS);
+        return getJSON(pictureQuery(titles, withItems), {}, TIMEOUT_MS);
     }
 }
 
 /**
- * The free lead picture of each page title that has one. `onBatch` hears how many titles
- * have been looked up so far; `reachedWikipedia` is false if no batch got an answer.
+ * The free lead picture of each page title that has one, and with `withItems` each page's Wikidata item. `onBatch`
+ * hears how many titles have been looked up so far; `reachedWikipedia` is false if no batch got an answer.
  */
 export async function findFreePictures(
     titles: readonly string[],
     onBatch: (lookedUp: number) => void,
     shouldStop: () => boolean = () => false,
-): Promise<{ pictures: Map<string, LeadPicture>; reachedWikipedia: boolean }> {
+    { withItems = false } = {},
+): Promise<{ pictures: Map<string, LeadPicture>; items: Map<string, string>; reachedWikipedia: boolean }> {
     const unique = [...new Set(titles)];
     const pictures = new Map<string, LeadPicture>();
+    const items = new Map<string, string>();
     let answered = 0;
     for (let start = 0; start < unique.length && !shouldStop(); start += TITLES_PER_REQUEST) {
         if (start) await sleep(GAP_MS);
         const batch = unique.slice(start, start + TITLES_PER_REQUEST);
         try {
-            for (const [title, picture] of picturesFromAnswer(await askBatch(batch), batch)) pictures.set(title, picture);
+            const answer = await askBatch(batch, withItems);
+            for (const [title, picture] of picturesFromAnswer(answer, batch)) pictures.set(title, picture);
+            for (const [title, item] of wikidataItemsFromAnswer(answer, batch)) items.set(title, item);
             answered++;
         } catch {}
         onBatch(Math.min(unique.length, start + TITLES_PER_REQUEST));
     }
-    return { pictures, reachedWikipedia: answered > 0 || !unique.length };
+    return { pictures, items, reachedWikipedia: answered > 0 || !unique.length };
 }

@@ -15,7 +15,7 @@ import { local } from '../../core/local';
 import { autosave, toSnapshot } from '../../core/persist';
 import { isKnownPictureAddress } from '../../core/picture-sites';
 import { addListMeta, currentListMeta, onListOpen, saveListIndex, session, spriteBlobs, state } from '../../core/state';
-import type { ItemId, OwnItem } from '../../core/types';
+import type { ItemId, OwnItem, PictureCredit } from '../../core/types';
 import { byId } from '../../lib/dom';
 import { askText, closePopovers, toast } from '../../lib/ui';
 import { useTextTile } from '../items/items';
@@ -77,9 +77,16 @@ function shareableList(): { list: Record<string, unknown>; picturesLeftOut: numb
     return { list, picturesLeftOut };
 }
 
-/** Picture credits cut down to their file names: the files' pages still name the author and licence. */
+/** A credit cut down to what finds its picture's page, which still names the author and licence. */
+const shortCredit = ({ file, src, page }: PictureCredit): PictureCredit => (file ? { file } : { src, page });
+
+/** Picture credits cut down to their file names (or photo pages): the pages still name the author and licence. */
 const withShortCredits = (items: readonly OwnItem[]): OwnItem[] =>
-    items.map((item) => (item.credit ? { ...item, credit: { file: item.credit.file } } : item));
+    items.map(({ credits, ...item }) => ({
+        ...item,
+        ...(item.credit ? { credit: shortCredit(item.credit) } : {}),
+        ...(credits ? { credits: credits.map(shortCredit) } : {}),
+    }));
 
 /** The share link for the open list (null if it's too long for one), and what to tell you about it. */
 export async function makeShareLink(): Promise<{ link: string | null; notes: string[] }> {

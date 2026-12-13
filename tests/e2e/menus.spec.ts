@@ -3,7 +3,7 @@
 // with B and P, old top bar layouts, and the bar still fitting 1280 px.
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
-import { expect, openPokemonList, openSite, test } from './fixtures';
+import { expect, openPokemonList, openSite, SPRITE_PNG, test, WIKIPEDIA_API, wikipediaAnswer } from './fixtures';
 
 /** A tap on the phone, a click on the desktop. */
 const press = (target: Locator): Promise<void> => (test.info().project.name === 'phone' ? target.tap() : target.click());
@@ -129,6 +129,99 @@ test('a pack that names Wikipedia pages: each gets its page’s picture and cred
     // one tiger in the pool, not three; its subspecies are still there to split out
     await expect(page.locator('#pgrid .pi')).toHaveCount(2);
     expect(await page.evaluate(() => Object.keys(window.__app.state.state.combinedFamilies).length)).toBe(1);
+    expect(errors).toEqual([]);
+});
+
+test('a pack asking for iNaturalist photos: its chosen photo first, its others and Wikipedia’s as choices, each credited', async ({
+    page,
+    errors,
+}) => {
+    // Wikipedia gives each page a Wikidata item; Wikidata gives the tiger an iNaturalist taxon but not the beagle
+    await page.route(WIKIPEDIA_API, (route) => {
+        const answer = wikipediaAnswer(route.request().url()) as { query: { pages?: Record<string, Record<string, unknown>> } };
+        for (const one of Object.values(answer.query.pages || {}))
+            one.pageprops = { wikibase_item: one.title === 'Tiger' ? 'Q19939' : 'Q38904' };
+        return route.fulfill({ json: answer, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.route(/^https:\/\/query\.wikidata\.org\/sparql/, (route) =>
+        route.fulfill({
+            json: { results: { bindings: [{ item: { value: 'http://www.wikidata.org/entity/Q19939' }, taxon: { value: '41944' } }] } },
+            headers: { 'access-control-allow-origin': '*' },
+        }),
+    );
+    const photo = (id: number, licence: string | null) => ({
+        id,
+        license_code: licence,
+        attribution: `(c) Tiger Fan ${id}, some rights reserved`,
+        medium_url: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/medium.jpg`,
+    });
+    await page.route(/^https:\/\/api\.inaturalist\.org\/v1\/taxa\/41944/, (route) =>
+        route.fulfill({
+            json: {
+                results: [
+                    {
+                        id: 41944,
+                        default_photo: photo(11, 'cc-by-nc'),
+                        taxon_photos: [{ photo: photo(12, 'cc-by') }, { photo: photo(13, null) }],
+                    },
+                ],
+            },
+            headers: { 'access-control-allow-origin': '*' },
+        }),
+    );
+    await page.route(/^https:\/\/inaturalist-open-data\.s3\.amazonaws\.com\//, (route) =>
+        route.fulfill({ body: SPRITE_PNG, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }),
+    );
+
+    await listWithItems(page, ['Lighthouse']);
+    const pack = {
+        type: 'tierpack',
+        format: 2,
+        id: 'beasts',
+        name: 'Beasts',
+        noun: 'beasts',
+        source: { name: 'Wikipedia', url: 'https://en.wikipedia.org', api: 'https://en.wikipedia.org/w/api.php' },
+        photos: 'inaturalist',
+        items: [
+            ['Tiger', ['Mammal'], [], 'Tiger'],
+            ['Beagle', ['Mammal'], [], 'Beagle'],
+        ],
+    };
+    await press(page.locator('#filebtn'));
+    const chooser = page.waitForEvent('filechooser');
+    await press(page.locator('#loadbtn'));
+    await (await chooser).setFiles({ name: 'beasts-pack.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pack)) });
+    await page.click('#cok');
+    await expect(page.locator('#toast')).toContainText('New Beasts list with 2 beasts');
+
+    const items = await page.evaluate(() => {
+        const { state } = window.__app.state;
+        return Object.fromEntries(
+            state.ownItems.map((item: { id: number; name: string; credit?: { by?: string; page?: string }; alts?: string[] }) => [
+                item.name,
+                { picture: state.picks[item.id]?.path ?? '', by: item.credit?.by, alts: item.alts ?? [] },
+            ]),
+        );
+    });
+    // the tiger: iNaturalist's chosen photo, its other free one and Wikipedia's picture to pick from, the reserved one left out
+    expect(items.Tiger).toEqual({
+        picture: 'https://inaturalist-open-data.s3.amazonaws.com/photos/11/medium.jpg',
+        by: 'Tiger Fan 11',
+        alts: [
+            'https://inaturalist-open-data.s3.amazonaws.com/photos/12/medium.jpg',
+            expect.stringMatching(/^https:\/\/upload\.wikimedia\.org\//),
+        ],
+    });
+    // the beagle (a breed, not a species on iNaturalist) keeps its Wikipedia picture
+    expect(items.Beagle.picture).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
+
+    // its credit links to the photo's page, and follows the photo picked
+    const tiger = page.locator('#pgrid .pi', { hasText: 'Tiger' }).first();
+    await tiger.click({ button: 'right' });
+    await expect(page.locator('#iedcredit a')).toHaveText('Tiger Fan 11, CC BY-NC');
+    await expect(page.locator('#iedcredit a')).toHaveAttribute('href', 'https://www.inaturalist.org/photos/11');
+    await page.locator('#iedwres img[src*="/photos/12/"]').first().click();
+    await expect(page.locator('#iedcredit a')).toHaveText('Tiger Fan 12, CC BY');
     expect(errors).toEqual([]);
 });
 

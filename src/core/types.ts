@@ -63,7 +63,11 @@ export interface ItemVersion {
  */
 export interface PictureCredit {
     /** The file's name on Wikimedia Commons or Wikipedia, without "File:" ("Pluto in true colour.jpg"). */
-    file: string;
+    file?: string;
+    /** A picture that isn't on Wikimedia (an iNaturalist photo): its exact address, which the shown picture must be. */
+    src?: string;
+    /** That picture's own page, with its full credit. */
+    page?: string;
     /** The author, as plain text. */
     by?: string;
     /** The licence's short name ("CC BY-SA 4.0"). */
@@ -78,6 +82,8 @@ export interface OwnItem {
     credit?: PictureCredit;
     /** Other picture addresses found for it. */
     alts?: string[];
+    /** Credits for those other pictures, so the right one shows whichever of them is picked. */
+    credits?: PictureCredit[];
     /** Pack row reference: "packId:row". */
     pk?: string;
     /** Extra pack rows merged into this item: [reference, version label]. */
@@ -349,5 +355,7 @@ export interface GenericPack {
     colors?: Record<string, string>;
     /** 'combined': a new list shows each family as one entry (its variants' pictures among its own). */
     variants?: 'combined';
+    /** 'inaturalist': rows naming Wikipedia pages of living things get iNaturalist's photos of them (packs/nature-photos.ts). */
+    photos?: 'inaturalist';
     items: PackRow[];
 }

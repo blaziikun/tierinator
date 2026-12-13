@@ -216,6 +216,7 @@ export function sourceLabel(address: string): string {
     if (/anilist/.test(host)) return 'AniList';
     if (/myanimelist/.test(host)) return 'MyAnimeList';
     if (/kitsu/.test(host)) return 'Kitsu';
+    if (/inaturalist/.test(host)) return 'iNaturalist';
     if (/wikia|fandom/.test(host)) return 'Fandom';
     if (/wiki/.test(host)) return 'Wiki';
     return host.replace(/^www\./, '');

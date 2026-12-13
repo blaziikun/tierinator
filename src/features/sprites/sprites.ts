@@ -419,7 +419,9 @@ export async function restorePickedSprites(): Promise<void> {
     if (!todo.length) return;
     let restored = 0;
     const generation = session.generation;
-    setStatus(`Restoring ${todo.length} picked sprites…`);
+    // a Pokémon list's are sprites; anything else's are pictures, and a new list from a pack is downloading them, not restoring
+    const pictures = state.kind === 'pokemon' ? 'picked sprites' : 'pictures';
+    setStatus(`${state.kind === 'pokemon' ? 'Restoring' : 'Downloading'} ${todo.length} ${pictures}…`);
     // a few at a time, each tried up to three times: big lists shouldn't trip the sprite sites' limits
     const refetchWithRetries = async (id: ItemId, pick: Pick): Promise<void> => {
         for (let attempt = 1; ; attempt++) {
@@ -447,7 +449,7 @@ export async function restorePickedSprites(): Promise<void> {
     showRankedCount();
     if (restored) {
         autosave();
-        toast(`Restored ${restored} picked sprites`);
+        toast(`${state.kind === 'pokemon' ? 'Restored' : 'Downloaded'} ${restored} ${pictures}`);
     }
 }
 

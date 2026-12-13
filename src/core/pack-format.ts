@@ -104,6 +104,7 @@ export function readGenericPack(raw: unknown): GenericPack | null {
                 .slice(0, 500),
         );
     if (raw.variants === 'combined') pack.variants = 'combined';
+    if (raw.photos === 'inaturalist') pack.photos = 'inaturalist';
     return pack;
 }
 

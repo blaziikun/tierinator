@@ -46,7 +46,7 @@ load, share, export, back up, and what's kept where (About & privacy).
 | Template pages | Every template has its own page with its items, for search engines and for sharing. | `/t/` and `/t/<id>/` on the site |
 | Template links | A link that opens the app straight into a template. | `/?template=<id>`; **Rank these** on a template page |
 | Suggest a template | A form for proposing a new template, reviewed before it's added. | Template gallery → **Suggest a template**; `/t/` |
-| List from a pack | Starts a list with every item of an installed pack. A pack whose rows name Wikipedia pages and carry no pictures gets each page's free lead picture and its credit as the list is made; a pack that says `variants: "combined"` starts with each family as one entry. | List menu → Packs → **New list** |
+| List from a pack | Starts a list with every item of an installed pack. A pack whose rows name Wikipedia pages and carry no pictures gets each page's free lead picture and its credit as the list is made; a pack that says `variants: "combined"` starts with each family as one entry; a pack that says `photos: "inaturalist"` gets each living thing's photos from iNaturalist instead (its community's chosen photo first, up to seven more and the Wikipedia picture as choices, each credited), keeping the Wikipedia picture where iNaturalist has none. | List menu → Packs → **New list** |
 | Switch lists | Every list, newest change first, with how many are ranked. | List menu, or <kbd>L</kbd> |
 | Rename | Changes the open list's name, which is also what the browser tab shows. | List menu → **Rename** |
 | Duplicate | An exact copy of the open list. | List menu → **Duplicate** |

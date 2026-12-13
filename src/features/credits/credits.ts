@@ -1,11 +1,12 @@
 // src/features/credits/credits.ts
 // ─────────────────────────────────────────────────────────────────────────────
-//  Picture credits: who made each Wikimedia picture in the open list, and its
-//  licence, as a line in the item editor and in the Picture credits window (#pcm,
-//  from About & privacy). A credit shows only while the item still shows its picture.
+//  Picture credits: who made each Wikimedia picture or iNaturalist photo in the open
+//  list, and its licence, as a line in the item editor and in the Picture credits
+//  window (#pcm, from About & privacy). A credit shows only while the item still shows its picture.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { html, type SafeHtml, safeUrl, setHtml } from 'tier-engine/safe';
+import { familyMembers } from '../../core/items';
 import { isPictureFileName } from '../../core/snapshot';
 import { state } from '../../core/state';
 import type { ItemId, PictureCredit } from '../../core/types';
@@ -53,17 +54,34 @@ export function wikimediaFileOf(address: string): { file: string; home: string }
     return { file, home: wiki === 'commons' ? 'commons.wikimedia.org' : `${wiki}.wikipedia.org` };
 }
 
+/** Every credit an item knows: its first picture's, its other pictures', and a combined family's variants'. */
+function creditsOf(id: ItemId): PictureCredit[] {
+    const ids = state.combinedFamilies[id] ? [id, ...familyMembers(id)] : [id];
+    return ids.flatMap((one) => {
+        const item = state.ownItems.find((own) => own.id === one);
+        return item ? [...(item.credit ? [item.credit] : []), ...(item.credits || [])] : [];
+    });
+}
+
 /** The credit of the picture an item shows now (none once its picture was changed or became a text tile). */
 function shownCredit(id: ItemId): ShownCredit | null {
-    const credit = state.ownItems.find((item) => item.id === id)?.credit;
     const path = state.picks[id]?.path;
-    const shown = credit && path ? wikimediaFileOf(path) : null;
-    if (!credit || !shown || shown.file !== credit.file) return null;
-    return {
-        credit,
-        page: `https://${shown.home}/wiki/File:${encodeURIComponent(credit.file.replace(/ /g, '_'))}`,
-        site: shown.home === 'commons.wikimedia.org' ? 'Wikimedia Commons' : 'Wikipedia',
-    };
+    if (!path) return null;
+    const onWikimedia = wikimediaFileOf(path);
+    for (const credit of creditsOf(id)) {
+        // a photo credited by its address (iNaturalist): only that exact picture
+        if (credit.src) {
+            if (credit.src === path && credit.page) return { credit, page: credit.page, site: 'iNaturalist' };
+            continue;
+        }
+        if (credit.file && onWikimedia?.file === credit.file)
+            return {
+                credit,
+                page: `https://${onWikimedia.home}/wiki/File:${encodeURIComponent(credit.file.replace(/ /g, '_'))}`,
+                site: onWikimedia.home === 'commons.wikimedia.org' ? 'Wikimedia Commons' : 'Wikipedia',
+            };
+    }
+    return null;
 }
 
 /** "Jane Doe, CC BY-SA 4.0", or as much of it as is known ('' if neither). */
@@ -92,7 +110,7 @@ function buildWindow(): void {
         modal,
         html`<div class="mbox" id="pcbox" role="dialog" aria-modal="true" aria-labelledby="pctitle">
   <div class="addhead"><h3 id="pctitle">Picture credits</h3><button id="pcx" aria-label="Close" title="Close (Esc)">✕</button></div>
-  <p class="note">The pictures in this list from Wikipedia and Wikimedia Commons, who made them and their licence. Each link opens the picture's page with the full details. If you share an export of this list, credit them there too.</p>
+  <p class="note">The pictures in this list from Wikipedia, Wikimedia Commons and iNaturalist, who made them and their licence. Each link opens the picture's page with the full details. If you share an export of this list, credit them there too.</p>
   <div id="pclist"></div>
 </div>`,
     );
@@ -108,9 +126,9 @@ function renderCredits(): void {
         credited.length
             ? html`<ul>${credited.map(
                   ({ name, shown }) =>
-                      html`<li><b>${name}</b><span>${authorAndLicence(shown.credit) || `Author and licence on its page on ${shown.site}`}</span>${pageLink(shown, shown.credit.file)}</li>`,
+                      html`<li><b>${name}</b><span>${authorAndLicence(shown.credit) || `Author and licence on its page on ${shown.site}`}</span>${pageLink(shown, shown.credit.file || `Photo on ${shown.site}`)}</li>`,
               )}</ul>`
-            : html`<p class="empty">No pictures in this list came from Wikipedia or Wikimedia Commons, so there's nobody to credit here.</p>`,
+            : html`<p class="empty">No pictures in this list came from Wikipedia, Wikimedia Commons or iNaturalist, so there's nobody to credit here.</p>`,
     );
 }
 

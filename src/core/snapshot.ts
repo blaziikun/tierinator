@@ -267,10 +267,21 @@ const plainLine = (value: unknown, max: number): string =>
 export const isPictureFileName = (value: unknown): value is string =>
     typeof value === 'string' && /^[^#<>[\]|{}\p{Cc}]{1,240}$/u.test(value) && !!value.trim();
 
+/** Where a credited picture that isn't on Wikimedia can live, and its page: only iNaturalist's, for now. */
+const isCreditedPhoto = (value: unknown): value is string =>
+    typeof value === 'string' &&
+    value.length <= 300 &&
+    /^https:\/\/(inaturalist-open-data\.s3\.amazonaws\.com|static\.inaturalist\.org)\/photos\/\d+\/[\w.?=-]+$/.test(value);
+const isPhotoPage = (value: unknown): value is string =>
+    typeof value === 'string' && /^https:\/\/www\.inaturalist\.org\/photos\/\d{1,15}$/.test(value);
+
 /** An item's picture credit (core/types.ts PictureCredit), or undefined if it isn't one. */
 export function readPictureCredit(raw: unknown): PictureCredit | undefined {
-    if (!isRecord(raw) || !isPictureFileName(raw.file)) return undefined;
-    const credit: PictureCredit = { file: raw.file.trim() };
+    if (!isRecord(raw)) return undefined;
+    let credit: PictureCredit;
+    if (isPictureFileName(raw.file)) credit = { file: raw.file.trim() };
+    else if (isCreditedPhoto(raw.src) && isPhotoPage(raw.page)) credit = { src: raw.src, page: raw.page };
+    else return undefined;
     const by = plainLine(raw.by, 120);
     const licence = plainLine(raw.licence, 60);
     if (by) credit.by = by;
@@ -300,6 +311,10 @@ export function readOwnItems(raw: unknown, firstId: ItemId): OwnItem[] {
             if (credit) item.credit = credit;
             if (Array.isArray(it.alts))
                 item.alts = it.alts.filter((u): u is string => typeof u === 'string' && /^https:\/\//.test(u)).slice(0, 12);
+            if (Array.isArray(it.credits)) {
+                const credits = it.credits.slice(0, 16).flatMap((raw) => readPictureCredit(raw) ?? []);
+                if (credits.length) item.credits = credits;
+            }
             if (typeof it.pk === 'string') item.pk = it.pk.slice(0, 80);
             if (Array.isArray(it.pkx))
                 item.pkx = it.pkx

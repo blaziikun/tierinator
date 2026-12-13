@@ -549,6 +549,9 @@ a pack file (format 2, any franchise)        GenericPack: id, name, items: PackR
   variants?: 'combined'   a new list starts with each family as one entry
   A row with no pictures and a wikiTitle, in a pack whose source.api is English Wikipedia's, gets the page's
   free lead picture and credit when a list is made (templates/wiki-pictures.ts), so a pack can be names only.
+  photos?: 'inaturalist'  those rows' Wikidata items ─▶ iNaturalist taxa (P3151, query.wikidata.org) ─▶ their freely
+  licensed photos (api.inaturalist.org, 30 taxa a request, a second apart): packs/nature-photos.ts. Credits carry
+  the photo's address and page (src, page) and an item keeps one for each of its pictures (credits[]).
   picture source = https address | data:image/… under 2 MB | file name ─▶ base + name + thumb (base must be https)
 
 the Pokémon pack: public/packs/pokemon.json, 363 KB (about 72 KB gzipped), no artwork
