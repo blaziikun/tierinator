@@ -27,7 +27,7 @@
         "node": ">=22.12"
     },
     "dependencies": {
-        "fflate": "0.8.3",
+        "fflate": "0.8.4",
         "jspdf": "4.2.1",
         "tier-engine": "github:blaziikun/tier-engine#v1.1.0"
     },
