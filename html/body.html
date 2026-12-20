@@ -402,7 +402,7 @@
 <!-- keyboard shortcuts -->
 <div id="keysm" class="modal"><div class="mbox" id="keysbox"><h3>Keyboard shortcuts</h3><div class="kgrid">
   <span class="keys"><kbd>H</kbd></span><span>Hide / show top bar</span><span class="keys"><kbd>P</kbd></span><span>Hide / show pool</span><span class="keys"><kbd>B</kbd></span><span>Pool beside / below the tiers</span>
-  <span class="keys"><kbd>S</kbd></span><span>Style panel</span><span class="keys"><kbd>A</kbd></span><span>Add items</span><span class="keys"><kbd>L</kbd></span><span>Your lists</span><span class="keys"><kbd>E</kbd></span><span>Export</span>
+  <span class="keys"><kbd>S</kbd></span><span>Style panel</span><span class="keys"><kbd>A</kbd></span><span>Add items</span><span class="keys"><kbd>L</kbd></span><span>Your lists; then <kbd>1</kbd>–<kbd>9</kbd> opens one, or <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>Enter</kbd></span><span class="keys"><kbd>E</kbd></span><span>Export</span>
   <span class="keys"><kbd>/</kbd> <kbd>F</kbd></span><span>Search the pool (Enter jumps to ranked matches); with the pool hidden, find in your tiers</span><span class="keys"><kbd>T</kbd></span><span>Switch between the Tier list and Studio</span><span class="keys"><kbd>G</kbd></span><span>Pokémon lists: the Grid of favourites, and back to the tiers</span>
   <span class="keys"><kbd>Tab</kbd> <kbd>← → ↑ ↓</kbd></span><span>Go to the tiers or pool, then move between items (<kbd>Home</kbd> <kbd>End</kbd>: first and last)</span><span class="keys"><kbd>Space</kbd></span><span>Select the item (Shift: a range)</span><span class="keys"><kbd>Alt</kbd> <kbd>← → ↑ ↓</kbd></span><span>Move the item along its tier, or up / down a tier (in a chart: to the next cell; Shift for along it)</span><span class="keys"><kbd>1</kbd>–<kbd>9</kbd></span><span>Move selected (or the focused item) to tier 1–9</span><span class="keys"><kbd>0</kbd></span><span>Send selected back to pool (also Delete)</span>
   <span class="keys"><kbd>Ctrl/⌘ A</kbd></span><span>Select everything in the area under the mouse</span><span class="keys"><kbd>Ctrl/⌘ Z</kbd></span><span>Undo (add Shift, or press Ctrl/⌘ Y, to redo)</span><span class="keys"><kbd>Menu</kbd> <kbd>Shift F10</kbd></span><span>The focused item's picture choices or editor, as right-click</span>
@@ -458,10 +458,10 @@
   <div id="statsbody"></div>
 </div></div>
 <!-- first run -->
-<div id="tabm" class="modal"><div class="mbox"><h3>Open in another tab</h3>
-  <p>{{name}} is open in another tab or window, and that one is saving your lists now. This tab has stopped saving, so the two can't overwrite each other.</p>
-  <div class="mbtns"><button id="tabuse" class="accent">Use this tab instead</button></div>
-</div></div>
+<div id="tabm" class="modal"><div class="mbox"><h3 class="ifopen">This list is open in another tab</h3><h3 class="ifdeleted">This list was deleted in another tab</h3>
+  <p class="ifopen">That tab is saving it now, so this one has stopped, and the two can't overwrite each other. Your other lists aren't affected: open one here and carry on.</p>
+  <p class="ifdeleted">This tab has stopped saving it, so it isn't brought back. Open another list to carry on.</p>
+  <div class="mbtns"><button id="tabother" class="accent">Open another list</button><button id="tabuse" class="ifopen">Use this tab for it</button></div></div></div>
 <div id="aboutm" class="modal"><div class="mbox" id="aboutbox">
   <h3>{{name}}</h3>
   <p>{{Tagline}}. Free, open source, no ads, no accounts.</p>

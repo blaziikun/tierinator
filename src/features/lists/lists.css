@@ -124,3 +124,17 @@ html[data-unsaved] #listbtn::after {
     color: #ffffff;
     font: 600 0.72rem var(--font-ui);
 }
+
+/* the number that opens a row from the keyboard (L, then the number) */
+.lrow .lkey {
+    min-width: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.769rem;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .lrow .lkey {
+        display: none;
+    }
+}

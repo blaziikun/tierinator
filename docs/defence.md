@@ -193,7 +193,8 @@ list (template, Pokémon, file) replaces it (`emptyStartingList`, `dropEmptyStar
 | --- | --- | --- |
 | localStorage | `pt_lists` | The index: `{ id, name, kind, updated, count, pack?, preview? }` per list |
 | | `ptl_<listId>` | One list in the stored format (`StoredList`, `v: 10`) |
-| | `pt_cur`, `pt_tab` | The list open last; the tab in charge of saving |
+| | `pt_cur`, `pt_tab`, `pt_tabmsg` | The list open last; written once at start so tabs from older versions stop saving; tab messages where there's no BroadcastChannel |
+| sessionStorage | `pt_tablist` | The list this tab has open, so a reload of the tab opens it again |
 | | `pt_themes`, `pt_theme_default`, `pt_palette`, `pt_tiers`, `pt_bar`, `pt_view`, `pt_stream`, `pt_statk`, `pt_coll`, `pt_stlist`, `pt_tips`, `pt_poolfull`, `pt_stylefull`, `pt_startfull`, `pt_addtab`, `pt_firstseen`, `pt_lastbackup`, `pt_nudgesnooze` | Settings that belong to the browser, not a list |
 | IndexedDB `poketier4` (v3) | `sprites`: `"<listId>:<itemId>"`, `"<listId>:x<itemId>~<n>"` | Each list's pictures as Blobs (picked, uploaded, extra choices) |
 | | `gallery` | Your own pictures per Pokémon, shared by every list |
@@ -203,9 +204,15 @@ list (template, Pokémon, file) replaces it (`emptyStartingList`, `dropEmptyStar
 `ptl_<id>` and the index row (`updated`, `count`). `saveNow` runs on `pagehide` and before another list opens. The first
 time there's something worth keeping, it asks `navigator.storage.persist()` so the browser doesn't evict the site.
 
-**One tab at a time.** Each tab writes a random id to `pt_tab` at start-up. The `storage` event fires in every *other*
-tab; an older tab saves what it has, sets `otherTabInCharge`, stops saving and shows "Use this tab instead" (a reload,
-which reads the newest saves and takes charge back).
+**Each tab its own list.** Tabs tell each other which list they have open over a BroadcastChannel
+(`tierinator-tabs`; through `pt_tabmsg` and the `storage` event where there's none). Each tab saves its own list, so
+different lists can be worked on side by side. When a tab opens a list another tab has open, the other one saves what
+it has, sets `otherTabInCharge`, stops saving and offers "Use this tab for it" (a reload, which reads the newest saves
+and takes charge back) or "Open another list". A new tab opens the most recent list no other tab has open. A list
+deleted in one tab stops the tab that had it open, so it isn't written back. Delete everything and a restore that
+reloads stop every other tab first, then reload them. The list index (`pt_lists`), which every tab writes, is merged
+on each write: what this tab changed since it last read the index is kept, and everything else (lists made, renamed
+or deleted elsewhere) is taken from storage (core/state.ts).
 
 **Why this and not that**
 
@@ -243,9 +250,9 @@ quota is typically around 5 MB per site, so roughly two dozen fully picked Poké
 
 - **"Why localStorage for lists but IndexedDB for pictures?"** Lists are small and must save synchronously as the page
   closes; pictures are big binary files that IndexedDB stores natively with a much larger quota.
-- **"What if two tabs edit the same list?"** The newest tab takes charge through `pt_tab` and the `storage` event; the
-  older one saves first, then stops and offers to reload. Without that, the last tab closed would write an old copy
-  over the newer one.
+- **"What if two tabs edit the same list?"** The tab that opened it last takes charge; the other saves first, then
+  stops and offers to reload or open another list. Without that, the last tab closed would write an old copy over the
+  newer one. Two tabs on two different lists both save: they only share the list index, which is merged.
 - **"Why not store lists on a server?"** No accounts means nothing to breach and nothing to pay for. Moving lists is
   covered by backups, list files and links.
 - **"What if the user clears their browser?"** The lists are gone; that's the honest cost. The app asks for persistent

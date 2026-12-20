@@ -10,7 +10,16 @@ import { html, setHtml } from 'tier-engine/safe';
 import { ALIGNMENT_CHART, CHART_COLUMNS, makePresetTiers, OWN_ITEM_ID_START } from '../../core/defaults';
 import { entryById, isRankable, rebuildAliases, rebuildEntries } from '../../core/items';
 import { local } from '../../core/local';
-import { autosave, saveNow } from '../../core/persist';
+import {
+    autosave,
+    listsInOtherTabs,
+    listsOpenElsewhere,
+    onTabMessage,
+    saveNow,
+    tabOpenedList,
+    tabsOwnList,
+    tellListDeleted,
+} from '../../core/persist';
 import { readOwnItems, readStored } from '../../core/snapshot';
 import {
     addListMeta,
@@ -18,6 +27,7 @@ import {
     isPokemonList,
     listOpened,
     loadListIndex,
+    refreshListIndex,
     resetListState,
     saveListIndex,
     session,
@@ -161,6 +171,7 @@ export async function openList(id: string): Promise<void> {
     try {
         local.set('pt_cur', id);
     } catch {}
+    tabOpenedList(id);
     state.kind = meta.kind || 'custom';
     // the Pokémon data comes from the site the first time a Pokémon list is opened
     if (state.kind === 'pokemon' && !pokedex.pack) await installPokemonPackIfAvailable();
@@ -263,11 +274,18 @@ export async function openStartingList(): Promise<void> {
     // a first visit starts with one empty list (nothing is installed or filled in until you add or load something),
     // or in the Pokémon app, every Pokémon
     if (!session.lists.length && (await makeStartingList())) return;
-    let listId: string | null = null;
+    // a reloaded tab opens what it had; a new (or duplicated) tab opens the list you had last, unless another tab has
+    // it open, when it opens the most recent one nobody has open (two tabs on one list would make one stop saving)
+    const elsewhere = await listsOpenElsewhere();
+    const reloaded = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
+    const ownList = session.lists.find((l) => l.id === tabsOwnList());
+    if (ownList && (reloaded || !elsewhere.has(ownList.id))) return openList(ownList.id);
+    let lastOpened: string | null = null;
     try {
-        listId = local.get('pt_cur');
+        lastOpened = local.get('pt_cur');
     } catch {}
-    const list = session.lists.find((l) => l.id === listId) || session.lists[0]!;
+    const free = [...session.lists].sort((a, b) => (b.updated || 0) - (a.updated || 0)).filter((l) => !elsewhere.has(l.id));
+    const list = free.find((l) => l.id === lastOpened) || free[0] || session.lists.find((l) => l.id === lastOpened) || session.lists[0]!;
     await openList(list.id);
 }
 
@@ -277,11 +295,18 @@ export async function openStartingList(): Promise<void> {
 
 export function renderListMenu(): void {
     const lists = [...session.lists].sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    const openElsewhere = new Set(listsInOtherTabs.values());
     setHtml(
         byId('listrows'),
         html`${lists.map(
-            (l) =>
-                html`<button class="lrow${l.id === session.listId ? ' on' : ''}" data-id="${l.id}"${l.id === session.listId && html` aria-current="true"`}><span class="lname">${l.name}</span>${l.kind === 'pokemon' && html`<span class="kbadge">Pokémon</span>`}<span class="note">${l.count || 0} ranked</span></button>`,
+            (l, index) =>
+                html`<button class="lrow${l.id === session.listId ? ' on' : ''}" data-id="${l.id}"${l.id === session.listId && html` aria-current="true"`}>${
+                    index < 9 && html`<kbd class="lkey" aria-hidden="true">${index + 1}</kbd>`
+                }<span class="lname">${l.name}</span>${l.kind === 'pokemon' && html`<span class="kbadge">Pokémon</span>`}${
+                    l.id !== session.listId &&
+                    openElsewhere.has(l.id) &&
+                    html`<span class="kbadge" title="Opening it here makes that tab stop saving it">In another tab</span>`
+                }<span class="note">${l.count || 0} ranked</span></button>`,
         )}`,
     );
     byId<HTMLInputElement>('lname').value = currentListMeta()?.name || '';
@@ -407,6 +432,7 @@ export async function duplicateList(unranked: boolean): Promise<void> {
 export async function forgetList(id: string): Promise<void> {
     session.lists = session.lists.filter((l) => l.id !== id);
     saveListIndex();
+    tellListDeleted(id);
     try {
         local.remove('ptl_' + id);
     } catch {}
@@ -458,6 +484,16 @@ async function deleteCurrentList(): Promise<void> {
 
 // ── wiring (runs once at start-up, from start.ts) ──
 export function setupLists(): void {
+    // other tabs: a list made, renamed or deleted there shows here, and so does which lists they have open
+    window.addEventListener('storage', (e) => {
+        if (e.key !== 'pt_lists') return;
+        refreshListIndex();
+        renderListButton();
+        if (byId('listpop').classList.contains('show')) renderListMenu();
+    });
+    onTabMessage(() => {
+        if (byId('listpop').classList.contains('show')) renderListMenu();
+    });
     byId('listbtn').onclick = (e) => {
         renderListMenu();
         const button = e.currentTarget as HTMLElement;

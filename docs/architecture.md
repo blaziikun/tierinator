@@ -79,7 +79,7 @@ src/core/                   ← the list and its rules
 │                           row, the rest by name), the group's list; the maths is the engine's combineRankings
 ├── grid-format.ts          saved grids (Pokémon lists): the ready-made ones, and reading them back, every field checked
 ├── picture-sites.ts        the picture addresses trusted without asking (share links, templates)
-├── persist.ts              autosave, one tab at a time
+├── persist.ts              autosave; tabs, each with its own list
 ├── history.ts              undo / redo: tiers, families, deleted items, the look and the layout
 ├── storage.ts              IndexedDB (pictures, packs, gallery), delete everything
 └── items.ts                what can be ranked: entries, forms, variant families

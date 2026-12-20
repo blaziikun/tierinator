@@ -46,9 +46,11 @@ const tiers = (page: Page): Promise<number[][]> =>
 test('the bars are short, and everything else is one press away under More and ⋯', async ({ page, errors }) => {
     await ownList(page);
     expect(await page.locator('#toolbar').evaluate((bar) => bar.scrollWidth <= bar.clientWidth + 1)).toBe(true);
-    await expect(page.locator('#toolbar #filebtn')).toHaveCount(0);
+    // File is in the bar on a computer (saving and opening shouldn't be two levels down); a phone keeps it under More
+    if (onPhone()) await expect(page.locator('#toolbar #filebtn')).toHaveCount(0);
+    else await expect(page.locator('#toolbar #filebtn')).toBeVisible();
     await press(page, '#morebtn');
-    await expect(page.locator('#morepop #filebtn')).toBeVisible();
+    await expect(page.locator(onPhone() ? '#morepop #filebtn' : '#morepop #addtbtn')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#morepop')).toBeHidden();
 

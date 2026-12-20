@@ -110,6 +110,23 @@ const quickPickerWindow: KeyLayer = (e, typing) => {
     return true;
 };
 
+// ── the list menu: L opens it, a number opens that list, the arrows walk the rows ──
+const listMenu: KeyLayer = (e, typing) => {
+    if (typing || withModifier(e) || e.altKey || !isOpen('listpop')) return false;
+    const rows = [...document.querySelectorAll<HTMLElement>('#listrows .lrow')];
+    if (/^[1-9]$/.test(e.key)) {
+        rows[Number(e.key) - 1]?.click();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const at = rows.indexOf(document.activeElement as HTMLElement);
+        const next = e.key === 'ArrowDown' ? (at + 1) % rows.length : (at - 1 + rows.length) % rows.length;
+        rows[at < 0 ? 0 : next]?.focus();
+    } else if (e.key.toLowerCase() === 'l') {
+        closePopovers();
+    } else return false;
+    e.preventDefault();
+    return true;
+};
+
 // ── Ctrl/⌘ shortcuts ──
 const fileShortcuts: KeyLayer = (e, typing) => {
     if (typing || !withModifier(e) || e.altKey) return false;
@@ -143,6 +160,8 @@ const singleKeys: KeyLayer = (e, typing) => {
         l: () => {
             closePopovers();
             click('listbtn');
+            // ready for the arrows and Enter: the open list's row
+            document.querySelector<HTMLElement>('#listrows .lrow.on, #listrows .lrow')?.focus();
         },
         e: () => {
             closePopovers();
@@ -206,6 +225,7 @@ const LAYERS: KeyLayer[] = [
     itemEditorWindow,
     addItemsWindow,
     escapeKey,
+    listMenu,
     quickPickerWindow,
     fileShortcuts,
     editShortcuts,

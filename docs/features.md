@@ -277,7 +277,7 @@ The **Studio** tab browses every picture each item could show. Pokémon lists ge
 | Resize the pool | Drag the edge to resize; double-click to reset. | Pool edge |
 | Hide the pool | Hides the pool, remembered for every list; choosing a place in the Pool menu brings it back. | **Pool ▾** → **Hidden**, or <kbd>P</kbd> |
 | Hide the top bar | Hides the bar, remembered for every list. | **Hide bar**, <kbd>H</kbd>; **Show bar** brings it back |
-| Top bar layout | Choose which groups show and in what order (unticked ones are under **More ▾**), the bar's size, and scrolling or wrapping. | Style → Top bar |
+| Top bar layout | Choose which groups show and in what order (unticked ones are under **More ▾**), the bar's size, and scrolling or wrapping. From the start the bar has Lists, the views, Share, undo, Style and File. | Style → Top bar |
 | List name as logo | With the site name hidden, the list menu shows the list's name in the logo style. | Style → Top bar |
 
 ## Saving, sharing and exporting
@@ -286,7 +286,7 @@ The **Studio** tab browses every picture each item could show. Pokémon lists ge
 | --- | --- | --- |
 | Autosave | Saves half a second after each change, and when the page closes. | Automatic |
 | Save warnings | If the browser stops saving (storage full or blocked), a message says so and the list's name is marked "Not saved" until a save works. | Automatic |
-| One tab at a time | Only the newest tab saves; older ones stop and offer to take over. | **Use this tab instead** |
+| A list in each tab | Each tab can have its own list open and saves it, so two lists can be worked on side by side. A new tab opens the most recent list no other tab has open; the list menu marks lists open in another tab. Two tabs on the same list: the one that opened it last saves it, and the other stops and offers to take it back or open another list. | Automatic; **Use this tab for it**, **Open another list** |
 | Keep storage | Asks the browser not to clear the site's storage once there's something to keep. | Automatic |
 | Save list | A .json file, or a .zip with pictures when the list has uploaded ones. | File → **Save list**, <kbd>Ctrl/⌘ S</kbd> |
 | Load | Opens a list, backup, pack, list zip, sprite pack or sprites zip. | File → **Load…**, <kbd>Ctrl/⌘ O</kbd> |
@@ -320,6 +320,7 @@ The full list is under ⌨ in the top bar, or <kbd>?</kbd>.
 | --- | --- | --- |
 | Shortcuts window | Lists the shortcuts. | ⌨ in the top bar, or <kbd>?</kbd> |
 | Open things | Style, add items, your lists, export, stats. | <kbd>S</kbd> <kbd>A</kbd> <kbd>L</kbd> <kbd>E</kbd> <kbd>I</kbd> |
+| Switch lists | In the list menu each of your nine most recent lists has a number: <kbd>L</kbd> then <kbd>2</kbd> goes back to the list you had before. <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>Enter</kbd> work too. | <kbd>L</kbd>, then <kbd>1</kbd>–<kbd>9</kbd> |
 | Views | Hide the top bar or pool, move the pool, switch to the studio; on Pokémon lists, the grid and back. | <kbd>H</kbd> <kbd>P</kbd> <kbd>B</kbd> <kbd>T</kbd> <kbd>G</kbd> |
 | Search | Pool search, or Find when the pool is hidden. | <kbd>/</kbd> <kbd>F</kbd> |
 | Move between items | Tab into the tiers or pool, then move by what's on screen. | <kbd>Tab</kbd>, arrows, <kbd>Home</kbd> <kbd>End</kbd> |

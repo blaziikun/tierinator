@@ -47,12 +47,17 @@ interface TopBarLayout {
     size: 's' | 'm' | 'l';
     wrap: 'scroll' | 'wrap';
 }
-/** In the bar from the start: the name, your lists, the views, Share, undo, Style. The rest is one click away under More. */
-const IN_BAR = ['logo', 'list', 'tabs', 'share', 'undo', 'style', 'more'];
+/** In the bar from the start: the name, your lists, the views, Share, undo, Style, File. The rest is one click away under More. */
+const IN_BAR = ['logo', 'list', 'tabs', 'share', 'undo', 'style', 'file', 'more'];
 /** Always in the bar: More is where the rest is found. */
 const NEVER_HIDDEN = ['more'];
 /** What a phone's bar gives up to More so that it fits without scrolling sideways. */
-const PHONE_GIVES_UP = ['logo', 'undo', 'style'];
+const PHONE_GIVES_UP = ['logo', 'undo', 'style', 'file'];
+/**
+ * Saved layouts carry this. Before it, File started under More, which put saving and opening a level too deep: a
+ * layout saved then gets File back in the bar once (untick it in Style → Top bar to keep it under More).
+ */
+const LAYOUT_VERSION = 2;
 const phone = matchMedia('(max-width: 720px)');
 const defaultLayout = (): TopBarLayout => ({
     order: [...KNOWN],
@@ -84,6 +89,7 @@ function loadLayout(): TopBarLayout {
         layout.hide = withSplitGroups(saved.hide).filter(
             (k): k is string => KNOWN.includes(k as string) && !NEVER_HIDDEN.includes(k as string),
         );
+    if (saved.v !== LAYOUT_VERSION) layout.hide = layout.hide.filter((key) => key !== 'file');
     if (saved.size === 's' || saved.size === 'm' || saved.size === 'l') layout.size = saved.size;
     if (saved.wrap === 'scroll' || saved.wrap === 'wrap') layout.wrap = saved.wrap;
     return layout;
@@ -93,7 +99,7 @@ export let topBar: TopBarLayout = loadLayout();
 
 const saveTopBar = (): void => {
     try {
-        local.set('pt_bar', JSON.stringify(topBar));
+        local.set('pt_bar', JSON.stringify({ ...topBar, v: LAYOUT_VERSION }));
         ownLayout = true;
     } catch {}
 };

@@ -168,7 +168,15 @@ test('restoring a backup where you already saved themes adds its themes to yours
     await page.waitForFunction(() => window.__app?.state.session.lists.some((list: { name: string }) => list.name === 'Moved'), null, {
         timeout: 20_000,
     });
-    const themes = JSON.parse((await page.evaluate(() => localStorage.getItem('pt_themes')))!);
-    expect(themes.map((theme: { id: string; name: string }) => `${theme.id} ${theme.name}`)).toEqual(['th-mine Mine', 'th-sea Sea']);
+    // (the restore ends with a reload, which can land between two looks: a look that lands mid-reload looks again)
+    const themeNames = () =>
+        page
+            .evaluate(() =>
+                (JSON.parse(localStorage.getItem('pt_themes') || '[]') as { id: string; name: string }[]).map(
+                    (theme) => `${theme.id} ${theme.name}`,
+                ),
+            )
+            .catch(() => null);
+    await expect.poll(themeNames).toEqual(['th-mine Mine', 'th-sea Sea']);
     expect(errors).toEqual([]);
 });

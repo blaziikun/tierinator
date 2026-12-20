@@ -14,7 +14,7 @@
 import { type BackupEntry, isRecord, readBackup, writeBackup } from 'tier-engine/core';
 import { local } from '../../core/local';
 import { readGenericPack } from '../../core/pack-format';
-import { saveNow, toSnapshot } from '../../core/persist';
+import { everyTabReload, reopenInThisTab, saveNow, toSnapshot } from '../../core/persist';
 import { addListMeta, currentListMeta, saveListIndex, session, spriteBlobs } from '../../core/state';
 import { dbRequest, readAll, readByPrefix, saveImage, storage } from '../../core/storage';
 import type { ItemId, ListKind, ListMeta } from '../../core/types';
@@ -215,9 +215,13 @@ export async function restoreBackup(file: unknown): Promise<void> {
     if (settingsChanged) {
         // themes, tiers, the palette and the rest are read at start-up: the simplest way to have every one in use
         try {
-            if (firstRestored) local.set('pt_cur', firstRestored);
+            if (firstRestored) {
+                local.set('pt_cur', firstRestored);
+                reopenInThisTab(firstRestored);
+            }
             sessionStorage.setItem(RESTORED_NOTE, message);
         } catch {}
+        everyTabReload(); // the other tabs read the restored settings too
         location.reload();
         return;
     }

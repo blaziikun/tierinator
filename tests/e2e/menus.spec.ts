@@ -110,7 +110,8 @@ test('a pack that names Wikipedia pages: each gets its page’s picture and cred
     await (await chooser).setFiles({ name: 'beasts-pack.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pack)) });
     await expect(page.locator('#cmsg')).toHaveText('Start a new Beasts tier list now?');
     await page.click('#cok');
-    await expect(page.locator('#toast')).toContainText('New Beasts list with 2 beasts');
+    // (the toast saying so can already have given way to "Downloaded 2 pictures")
+    await expect.poll(() => page.evaluate(() => window.__app.state.currentListMeta()?.name)).toBe('Beasts tier list');
 
     const items = await page.evaluate(() => {
         const { state } = window.__app.state;
@@ -192,7 +193,8 @@ test('a pack asking for iNaturalist photos: its chosen photo first, its others a
     await press(page.locator('#loadbtn'));
     await (await chooser).setFiles({ name: 'beasts-pack.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pack)) });
     await page.click('#cok');
-    await expect(page.locator('#toast')).toContainText('New Beasts list with 2 beasts');
+    // (the toast saying so can already have given way to "Downloaded 2 pictures")
+    await expect.poll(() => page.evaluate(() => window.__app.state.currentListMeta()?.name)).toBe('Beasts tier list');
 
     const items = await page.evaluate(() => {
         const { state } = window.__app.state;

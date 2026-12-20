@@ -8,7 +8,7 @@
 import { html, setHtml } from 'tier-engine/safe';
 import { app } from '../../core/app';
 import { local } from '../../core/local';
-import { stopSaving } from '../../core/persist';
+import { everyTabReload, stopEveryOtherTab, stopSaving } from '../../core/persist';
 import { session } from '../../core/state';
 import { deleteEverything } from '../../core/storage';
 import { byId, findById } from '../../lib/dom';
@@ -78,8 +78,11 @@ export function setupOnboarding(): void {
     byId('wipebtn').onclick = async () => {
         const question = `Delete every list, picture, theme and setting ${app.name} has saved in this browser? This can’t be undone. Back up first (File → Back up all lists) if you might want them.`;
         if (!(await ask(question, 'Delete everything', true))) return;
+        // the other tabs stop first, so none of them writes a list back, then they start again with this one
+        stopEveryOtherTab();
         stopSaving();
         await deleteEverything();
+        everyTabReload();
         location.reload();
     };
     for (const id of ['statsm', 'tipsm', 'aboutm'])
